@@ -1,0 +1,2074 @@
+---
+import fs from "node:fs";
+import path from "node:path";
+import Layout from "../../layouts/Layout.astro";
+import Header from "../../components/Header.astro";
+import Footer from "../../components/Footer.astro";
+import { siteData } from "../../data/site";
+
+interface PlantIndexItem {
+  id: number;
+  slug: string;
+  name: string;
+  botanical: string;
+  cat: string;
+  catLabel: string;
+  zone: string;
+  light: string;
+  growth: string;
+  height: string;
+  spread: string;
+  foliage: string;
+  image: string;
+  traitKeys: string[];
+}
+
+const { plantCatalog, plantSymbolsGuide, brand } = siteData;
+const traitByKey = Object.fromEntries(plantSymbolsGuide.traits.map((t) => [t.key, t]));
+const lightIconMap: Record<string, string> = {
+  "Tam Güneş": "/images/icons-asaf/sun.png",
+  "Yarı Gölge": "/images/icons-asaf/half-shade.png",
+  "Tam Gölge": "/images/icons-asaf/full-shade.png",
+};
+
+const indexPath = path.resolve(process.cwd(), "public/data/plants-index.json");
+const allPlants: PlantIndexItem[] = JSON.parse(fs.readFileSync(indexPath, "utf8"));
+const totalPlants = allPlants.length;
+
+// Interleave by unique image for initial SSR render so zero duplicate photos appear on page 1
+const ssrBuckets = new Map<string, PlantIndexItem[]>();
+for (const p of allPlants) {
+  const key = p.image || String(p.id);
+  const arr = ssrBuckets.get(key) || [];
+  arr.push(p);
+  ssrBuckets.set(key, arr);
+}
+const firstPagePlants: PlantIndexItem[] = [];
+for (const arr of ssrBuckets.values()) {
+  if (firstPagePlants.length >= 24) break;
+  firstPagePlants.push(arr[0]);
+}
+
+// Exact live counts computed directly from dataset (zero dead filters!)
+const countBy = (fn: (p: PlantIndexItem) => string) => {
+  const m = new Map<string, number>();
+  for (const p of allPlants) {
+    const k = fn(p);
+    if (k) m.set(k, (m.get(k) || 0) + 1);
+  }
+  return m;
+};
+
+const catLabels = new Map<string, string>();
+for (const p of allPlants) catLabels.set(p.cat, p.catLabel);
+const catCounts = countBy((p) => p.cat);
+const realCategories = [
+  { id: "all", label: "Tüm Bitkiler", count: totalPlants },
+  ...[...catCounts.entries()]
+    .sort((a, b) => b[1] - a[1])
+    .map(([id, count]) => ({ id, label: catLabels.get(id) || id, count })),
+];
+
+const zoneCounts = countBy((p) => p.zone);
+const realZones = [...zoneCounts.entries()]
+  .sort((a, b) => a[0].localeCompare(b[0], undefined, { numeric: true }))
+  .map(([value, count]) => ({
+    value,
+    count,
+    label: `Zone ${value}${value === "6A" ? " — Ankara" : ""} (${count})`,
+  }));
+
+const lightCounts = countBy((p) => p.light);
+const realLights = [...lightCounts.entries()]
+  .sort((a, b) => b[1] - a[1])
+  .map(([value, count]) => ({ value, count }));
+
+const growthCounts = countBy((p) => p.growth);
+const growthOrder = ["Yavaş", "Orta", "Hızlı", "Çok Hızlı"];
+const realGrowths = [...growthCounts.entries()]
+  .sort((a, b) => growthOrder.indexOf(a[0]) - growthOrder.indexOf(b[0]))
+  .map(([value, count]) => ({ value, count }));
+
+const foliageCounts = countBy((p) => p.foliage);
+const realFoliages = [...foliageCounts.entries()]
+  .sort((a, b) => b[1] - a[1])
+  .map(([value, count]) => ({ value, count }));
+
+// Trait counts: only expose traits that actually exist (>0) in the catalog!
+const traitCountMap = new Map<string, number>();
+for (const p of allPlants) {
+  for (const k of p.traitKeys || []) {
+    traitCountMap.set(k, (traitCountMap.get(k) || 0) + 1);
+  }
+}
+const activeTraits = plantSymbolsGuide.traits
+  .map((t) => ({ ...t, count: traitCountMap.get(t.key) || 0 }))
+  .filter((t) => t.count > 0)
+  .sort((a, b) => b.count - a.count);
+
+const traitSvgsJson = JSON.stringify(
+  Object.fromEntries(plantSymbolsGuide.traits.map((t) => [t.key, { label: t.label, meaning: t.meaning, svg: t.svg }]))
+);
+const baseUrl = brand.websiteUrl || "https://asafpeyzaj.com";
+const catalogJsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "CollectionPage",
+      "@id": `${baseUrl}/bitki-katalogu#webpage`,
+      url: `${baseUrl}/bitki-katalogu`,
+      name: plantCatalog.seoTitle,
+      description: plantCatalog.seoDescription,
+      inLanguage: "tr-TR",
+      isPartOf: { "@id": `${baseUrl}/#website` },
+      about: {
+        "@type": "Thing",
+        name: "Ankara ve Türkiye İklimine Uyumlu Peyzaj Bitkileri ve Fidanlık Kataloğu",
+      },
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": `${baseUrl}/bitki-katalogu#breadcrumb`,
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Anasayfa", item: baseUrl },
+        { "@type": "ListItem", position: 2, name: "Bitki Kataloğu", item: `${baseUrl}/bitki-katalogu` },
+      ],
+    },
+  ],
+};
+---
+
+<Layout
+  title={plantCatalog.seoTitle}
+  description={plantCatalog.seoDescription}
+  canonicalPath="/bitki-katalogu"
+  jsonLd={catalogJsonLd}
+>
+  <Header />
+
+  <main id="top" class="catalog-page">
+    <!-- 1. Compact VamTam Header Band (keeps filters immediately visible at top!) -->
+    <section class="pc-top-hero">
+      <div class="pc-container">
+        <div class="pc-hero-bar">
+          <div class="pc-hero-bar-left">
+            <span class="eyebrow">{plantCatalog.hero.eyebrow}</span>
+            <h1 class="pc-hero-title">Peyzaj Bitkileri &amp; Fidanlık Kataloğu</h1>
+            <p class="pc-hero-desc">
+              {totalPlants} canlı peyzaj türünü kategori, yaprak dokusu, iklim bölgesi, ışık ve botanik özelliklerine göre anında filtreleyin.
+            </p>
+          </div>
+          <div class="pc-hero-bar-right">
+            <a href="/bitki-katalogu/ozellikler" class="pc-guide-pill-link">
+              <img src="/images/icons-asaf/small_garden.png" alt="" width="18" height="18" />
+              <span>İkon &amp; Özellik Rehberi (25 Sembol)</span>
+              <span aria-hidden="true">→</span>
+            </a>
+            <button type="button" class="btn btn-green pc-hero-quote-btn" data-quote-open="Genel Fidanlık & Bitki Temini">
+              Toplu Teklif Al
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Unified Top-First Horizontal Filter Deck (Selection starts right at the top!) -->
+    <section class="pc-filter-dock" id="pc-filter-dock" aria-label="Bitki Kataloğu Filtreleri">
+      <div class="pc-container">
+        <div class="pc-dock-card">
+          <!-- Row 1: Category Pills (Single-select, real live counts) -->
+          <div class="pc-cats-bar" id="pc-cats-bar" role="tablist" aria-label="Bitki Kategorileri">
+            {realCategories.map((cat, idx) => (
+              <button
+                type="button"
+                role="tab"
+                class:list={["pc-cat-tab", { "is-active": idx === 0 }]}
+                aria-selected={idx === 0 ? "true" : "false"}
+                data-cat-id={cat.id}
+              >
+                <span class="pc-cat-flower" aria-hidden="true"><i class="vt-icon">&#xe907;</i></span>
+                <span class="pc-cat-lbl">{cat.label}</span>
+                <span class="pc-cat-count" data-cat-count={cat.id}>{cat.count}</span>
+              </button>
+            ))}
+          </div>
+
+          <!-- Row 2: Horizontal Core Controls (Search + Foliage + Zone + Light + Growth + Traits Toggle) -->
+          <div class="pc-controls-row">
+            <div class="pc-ctrl pc-ctrl-search">
+              <label for="pc-search" class="pc-ctrl-label">Ara</label>
+              <div class="pc-search-wrap">
+                <input
+                  type="search"
+                  id="pc-search"
+                  class="pc-ctrl-input"
+                  placeholder="Türkçe / Latince ad ara (ör: Zeytin, Abelya, Çam...)"
+                  autocomplete="off"
+                />
+              </div>
+            </div>
+
+            <div class="pc-ctrl">
+              <label for="pc-foliage" class="pc-ctrl-label">
+                <img src="/images/icons/1f33f.svg" alt="" width="13" height="13" />
+                <span>Yaprak Dokusu</span>
+              </label>
+              <select id="pc-foliage" class="pc-ctrl-select">
+                <option value="all">Tümü ({totalPlants})</option>
+                {realFoliages.map((f) => (
+                  <option value={f.value}>{f.value} ({f.count})</option>
+                ))}
+              </select>
+            </div>
+
+            <div class="pc-ctrl">
+              <label for="pc-zone" class="pc-ctrl-label">
+                <img src="/images/icons-asaf/usda-zone.png" alt="" width="13" height="13" />
+                <span>İklim (USDA)</span>
+              </label>
+              <select id="pc-zone" class="pc-ctrl-select">
+                <option value="all">Tüm Bölgeler ({totalPlants})</option>
+                {realZones.map((z) => (
+                  <option value={z.value}>{z.label}</option>
+                ))}
+              </select>
+            </div>
+
+            <div class="pc-ctrl">
+              <label for="pc-light" class="pc-ctrl-label">
+                <img src="/images/icons-asaf/sun.png" alt="" width="13" height="13" />
+                <span>Işık İhtiyacı</span>
+              </label>
+              <select id="pc-light" class="pc-ctrl-select">
+                <option value="all">Tümü ({totalPlants})</option>
+                {realLights.map((l) => (
+                  <option value={l.value}>{l.value} ({l.count})</option>
+                ))}
+              </select>
+            </div>
+
+            <div class="pc-ctrl">
+              <label for="pc-growth" class="pc-ctrl-label">
+                <img src="/images/icons-asaf/growth-filled.png" alt="" width="13" height="13" />
+                <span>Büyüme Hızı</span>
+              </label>
+              <select id="pc-growth" class="pc-ctrl-select">
+                <option value="all">Tümü ({totalPlants})</option>
+                {realGrowths.map((g) => (
+                  <option value={g.value}>{g.value} ({g.count})</option>
+                ))}
+              </select>
+            </div>
+
+            <div class="pc-ctrl pc-ctrl-traits-btn">
+              <span class="pc-ctrl-label">
+                <img src="/images/icons/1f3f7.svg" alt="" width="13" height="13" />
+                <span>Özellikler</span>
+              </span>
+              <button
+                type="button"
+                class="pc-traits-toggle"
+                id="pc-traits-toggle"
+                aria-expanded="false"
+                aria-controls="pc-traits-drawer"
+              >
+                <span id="pc-traits-toggle-label">Piktogram Seç</span>
+                <span class="pc-traits-badge" id="pc-traits-active-badge" hidden>0</span>
+                <span class="pc-traits-caret" aria-hidden="true">▾</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Collapsible Row 2b: Active Real Trait Pictograms + AND/OR Mode Toggle -->
+          <div class="pc-traits-drawer" id="pc-traits-drawer" hidden>
+            <div class="pc-traits-drawer-head">
+              <div class="pc-traits-mode">
+                <span class="pc-mode-label">Çoklu seçim mantığı:</span>
+                <div class="pc-mode-pills" role="group" aria-label="Özellik eşleşme mantığı">
+                  <button type="button" class="pc-mode-btn is-active" data-trait-mode="and">
+                    Hepsini taşısın (VE)
+                  </button>
+                  <button type="button" class="pc-mode-btn" data-trait-mode="or">
+                    Herhangi birini (VEYA)
+                  </button>
+                </div>
+              </div>
+              <a href="/bitki-katalogu/ozellikler" class="pc-f-guide-link">
+                Tüm 25 İkonun Anlamları →
+              </a>
+            </div>
+
+            <div class="pc-traits-list" id="pc-traits-group">
+              {activeTraits.map((trait) => (
+                <button
+                  type="button"
+                  class="pc-trait-chip"
+                  data-trait={trait.key}
+                  title={`${trait.label}: ${trait.meaning}`}
+                >
+                  <span class="pc-trait-svg" aria-hidden="true" set:html={trait.svg} />
+                  <span class="pc-trait-lbl">{trait.label}</span>
+                  <span class="pc-trait-count" data-trait-count={trait.key}>{trait.count}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <!-- Row 3: Active Filter Chips + Result Count + Sort + Reset -->
+          <div class="pc-status-bar">
+            <div class="pc-active-chips-wrap">
+              <div class="pc-count-wrap">
+                <strong id="pc-result-count">{totalPlants}</strong>
+                <span>bitki listeleniyor</span>
+                <span class="pc-total-note" id="pc-page-info">(Sayfa 1 / {Math.ceil(totalPlants / 24)})</span>
+              </div>
+              <div class="pc-active-chips" id="pc-active-chips" aria-live="polite"></div>
+            </div>
+
+            <div class="pc-status-right">
+              <button type="button" class="pc-reset-btn" id="pc-reset-all" hidden>
+                Tümünü Temizle ×
+              </button>
+              <div class="pc-sort-wrap">
+                <label for="pc-sort" class="pc-sort-label">Sırala:</label>
+                <select id="pc-sort" class="pc-sort-select">
+                  <option value="random" selected>Karışık Vitrin (Önerilen)</option>
+                  <option value="az">İsim (A → Z)</option>
+                  <option value="za">İsim (Z → A)</option>
+                  <option value="newest">En Yeni Eklenenler</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Full-Width 4-Column Plant Grid -->
+    <section class="pc-workspace" id="pc-workspace">
+      <div class="pc-container">
+        <div class="pc-grid" id="pc-grid" data-flower-svg={brand.flowerSvg} data-total={totalPlants}>
+          {firstPagePlants.map((plant, idx) => (
+            <article class="pc-card" data-id={plant.id}>
+              <span class="pc-card-sparkle" aria-hidden="true">
+                <i class="vt-icon">&#xe905;</i>
+              </span>
+
+              <a href={`/bitki-katalogu/${plant.slug}`} class="pc-card-media" aria-label={plant.name}>
+                <img
+                  src={plant.image}
+                  alt={`${plant.name} (${plant.botanical})`}
+                  width="420"
+                  height="340"
+                  loading={idx < 8 ? "eager" : "lazy"}
+                  decoding="async"
+                />
+                <span class="pc-zone-flower" title={`USDA Zone ${plant.zone}`}>
+                  <img src={brand.flowerSvg} alt="" width="48" height="48" />
+                  <span class="pc-zone-text">Z {plant.zone}</span>
+                </span>
+                <div class="pc-media-badges">
+                  <span class="pc-media-badge">
+                    <img src={lightIconMap[plant.light] || "/images/icons-asaf/sun.png"} alt="" width="12" height="12" />
+                    <span>{plant.light}</span>
+                  </span>
+                  <span class="pc-media-badge">
+                    <img src="/images/icons-asaf/growth-filled.png" alt="" width="12" height="12" />
+                    <span>{plant.growth}</span>
+                  </span>
+                </div>
+              </a>
+
+              <div class="pc-card-body">
+                <div class="pc-card-meta-top">
+                  <span class="pc-card-cat">{plant.catLabel}</span>
+                  <span class="pc-card-foliage">{plant.foliage}</span>
+                </div>
+                <h3 class="pc-card-title">
+                  <a href={`/bitki-katalogu/${plant.slug}`}>{plant.name}</a>
+                </h3>
+                <p class="pc-card-latin">{plant.botanical}</p>
+
+                <div class="pc-card-traits" aria-label="Bitki özellikleri">
+                  {plant.traitKeys.slice(0, 4).map((key) => {
+                    const t = traitByKey[key];
+                    return t ? (
+                      <a
+                        href={`/bitki-katalogu/ozellikler#trait-${t.key}`}
+                        class="pc-card-trait-ico"
+                        title={`${t.label}: ${t.meaning}`}
+                        aria-label={t.label}
+                        set:html={t.svg}
+                      />
+                    ) : null;
+                  })}
+                </div>
+
+                <div class="pc-card-specs">
+                  <span><strong>Boy:</strong> {plant.height}</span>
+                  <span><strong>Taç:</strong> {plant.spread}</span>
+                </div>
+
+                <div class="pc-card-actions">
+                  <a href={`/bitki-katalogu/${plant.slug}`} class="btn btn-green pc-card-btn">
+                    İncele
+                  </a>
+                  <button
+                    type="button"
+                    class="btn btn-lime pc-card-btn"
+                    data-quote-open={plant.name}
+                  >
+                    Teklif Al
+                  </button>
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
+
+        <!-- Empty Filter State -->
+        <div class="pc-empty" id="pc-empty" hidden>
+          <span class="pc-empty-icon" aria-hidden="true">
+            <i class="vt-icon">&#xe916;</i>
+          </span>
+          <h3>Seçtiğiniz kriterlere uygun bitki bulunamadı</h3>
+          <p>Üstteki aktif filtre çiplerinden birini kaldırarak veya sıfırlayarak tüm 624 bitkiyi görüntüleyebilirsiniz.</p>
+          <button type="button" class="btn btn-green" id="pc-empty-reset">
+            Tüm Filtreleri Sıfırla
+          </button>
+        </div>
+
+        <!-- Dynamic VamTam Pagination -->
+        <nav class="pc-pagination" id="pc-pagination" aria-label="Katalog Sayfalama"></nav>
+        <script type="application/json" id="pc-trait-svgs-data" set:html={traitSvgsJson}></script>
+      </div>
+    </section>
+
+    <!-- 4. Dark Green Flower-Crown Nursery Consultation CTA -->
+    <section class="pc-cta-sec">
+      <div class="container-wide">
+        <div class="pc-cta-box vamtam-cp-flower-top">
+          <span class="pc-cta-sparkle pc-cta-sparkle-l" aria-hidden="true"><i class="vt-icon">&#xe904;</i></span>
+          <span class="pc-cta-sparkle pc-cta-sparkle-r" aria-hidden="true"><i class="vt-icon">&#xe905;</i></span>
+          <div class="pc-cta-inner">
+            <span class="eyebrow pc-cta-eyebrow">FİDANLIK &amp; TOPTAN TEMİN</span>
+            <h2 class="section-title pc-cta-title">
+              Projeniz İçin Doğru Bitki Seçiminde Peyzaj Mimarlarımız Yanınızda
+            </h2>
+            <p class="pc-cta-desc">
+              Villa bahçeleri, site ve kurumsal peyzaj projeleriniz için güncel boy, saksı/rotbal stok durumu ve toplu fiyat teklifi almak için bizimle iletişime geçin.
+            </p>
+            <div class="pc-cta-actions">
+              <button type="button" class="btn btn-lime" data-quote-open="Genel Fidanlık & Bitki Temini">
+                Fiyat &amp; Stok Teklifi Al
+              </button>
+              <a href="/contact-us" class="btn btn-white">İletişime Geç</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- VamTam Quick Plant Quote Modal -->
+  <div class="pc-modal" id="plant-quote-modal" hidden role="dialog" aria-modal="true" aria-labelledby="pc-modal-title">
+    <div class="pc-modal-backdrop" data-quote-close></div>
+    <div class="pc-modal-dialog">
+      <button type="button" class="pc-modal-close" data-quote-close aria-label="Kapat">
+        <span aria-hidden="true">&times;</span>
+      </button>
+      <span class="eyebrow">FİDANLIK STOK &amp; FİYAT TEKLİFİ</span>
+      <h3 class="pc-modal-title" id="pc-modal-title">Hızlı Bitki Teklifi Al</h3>
+      <p class="pc-modal-sub">
+        Güncel boy, adet ve fidanlık teslimat bilgisi için formunuzu iletin; peyzaj ekibimiz aynı gün dönüş yapsın.
+      </p>
+
+      <form class="pc-modal-form" id="pc-modal-form">
+        <label class="pc-m-field">
+          <span>Seçilen Bitki</span>
+          <input type="text" name="plant" id="pc-modal-plant" readonly />
+        </label>
+        <div class="pc-m-row">
+          <label class="pc-m-field">
+            <span>Adınız Soyadınız</span>
+            <input type="text" name="name" placeholder="Örn: Ahmet Yılmaz" required />
+          </label>
+          <label class="pc-m-field">
+            <span>Telefon</span>
+            <input type="tel" name="phone" placeholder="05XX XXX XX XX" required />
+          </label>
+        </div>
+        <div class="pc-m-row">
+          <label class="pc-m-field">
+            <span>Tahmini Adet / Boy</span>
+            <input type="text" name="qty" placeholder="Örn: 15 adet, 150-200 cm" />
+          </label>
+          <label class="pc-m-field">
+            <span>Şehir / İlçe</span>
+            <input type="text" name="city" placeholder="Örn: Ankara / Çayyolu" />
+          </label>
+        </div>
+        <div class="pc-m-actions">
+          <button type="submit" class="btn btn-green">Teklif Talebini Gönder</button>
+          <span class="pc-m-status" id="pc-modal-status" aria-live="polite"></span>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <Footer />
+</Layout>
+
+<script>
+  interface PlantIndexItem {
+    id: number;
+    slug: string;
+    name: string;
+    botanical: string;
+    cat: string;
+    catLabel: string;
+    zone: string;
+    light: string;
+    growth: string;
+    height: string;
+    spread: string;
+    foliage: string;
+    image: string;
+    traitKeys: string[];
+  }
+
+  const PER_PAGE = 24;
+  const grid = document.getElementById("pc-grid");
+  const flowerSvg = grid?.dataset.flowerSvg || "/images/flower.svg";
+  const countEl = document.getElementById("pc-result-count");
+  const pageInfoEl = document.getElementById("pc-page-info");
+  const emptyEl = document.getElementById("pc-empty");
+  const pagEl = document.getElementById("pc-pagination");
+  const activeChipsEl = document.getElementById("pc-active-chips");
+  const resetAllBtn = document.getElementById("pc-reset-all");
+  const traitsDrawer = document.getElementById("pc-traits-drawer");
+  const traitsToggle = document.getElementById("pc-traits-toggle");
+  const traitsActiveBadge = document.getElementById("pc-traits-active-badge");
+  const traitDataEl = document.getElementById("pc-trait-svgs-data");
+  const traitMap: Record<string, { label: string; meaning: string; svg: string }> = traitDataEl
+    ? JSON.parse(traitDataEl.textContent || "{}")
+    : {};
+
+  const lightIcons: Record<string, string> = {
+    "Tam Güneş": "/images/icons-asaf/sun.png",
+    "Yarı Gölge": "/images/icons-asaf/half-shade.png",
+    "Tam Gölge": "/images/icons-asaf/full-shade.png",
+  };
+
+  // Turkish accent-insensitive search normalizer (so "cam" matches "Çam", "sarmasik" matches "Sarmaşık")
+  const norm = (s: string) =>
+    String(s || "")
+      .toLocaleLowerCase("tr")
+      .replace(/ı/g, "i")
+      .replace(/ğ/g, "g")
+      .replace(/ü/g, "u")
+      .replace(/ş/g, "s")
+      .replace(/ö/g, "o")
+      .replace(/ç/g, "c")
+      .replace(/â|î|û/g, (c) => ({ "â": "a", "î": "i", "û": "u" }[c] || c));
+
+  const escapeHtml = (s: string) =>
+    String(s || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+
+  const searchInput = document.getElementById("pc-search") as HTMLInputElement | null;
+  const foliageSelect = document.getElementById("pc-foliage") as HTMLSelectElement | null;
+  const zoneSelect = document.getElementById("pc-zone") as HTMLSelectElement | null;
+  const lightSelect = document.getElementById("pc-light") as HTMLSelectElement | null;
+  const growthSelect = document.getElementById("pc-growth") as HTMLSelectElement | null;
+  const sortSelect = document.getElementById("pc-sort") as HTMLSelectElement | null;
+  const catTabs = Array.from(document.querySelectorAll<HTMLButtonElement>(".pc-cat-tab"));
+  const traitBtns = Array.from(document.querySelectorAll<HTMLButtonElement>("[data-trait]"));
+  const traitModeBtns = Array.from(document.querySelectorAll<HTMLButtonElement>("[data-trait-mode]"));
+
+  let allPlants: PlantIndexItem[] = [];
+  let filtered: PlantIndexItem[] = [];
+  let currentPage = 1;
+
+  const state = {
+    category: "all",
+    search: "",
+    foliage: "all",
+    zone: "all",
+    light: "all",
+    growth: "all",
+    traits: new Set<string>(),
+    traitMode: "and" as "and" | "or",
+    sort: "random",
+  };
+
+  // Fisher-Yates shuffle + round-robin by unique image so duplicate images never sit next to each other
+  const shuffleArr = <T,>(arr: T[]): T[] => {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  };
+
+  // Assign a fresh random diverse order once per page load (stable across pagination/filtering)
+  let diverseOrderMap = new Map<number, number>();
+  const buildDiverseOrder = (items: PlantIndexItem[]) => {
+    const buckets = new Map<string, PlantIndexItem[]>();
+    for (const p of items) {
+      const k = p.image || String(p.id);
+      const list = buckets.get(k) || [];
+      list.push(p);
+      buckets.set(k, list);
+    }
+    const shuffledBuckets = shuffleArr(
+      Array.from(buckets.values()).map((list) => shuffleArr(list))
+    );
+    const ordered: PlantIndexItem[] = [];
+    let remaining = true;
+    let round = 0;
+    while (remaining) {
+      remaining = false;
+      for (const bucket of shuffledBuckets) {
+        if (round < bucket.length) {
+          ordered.push(bucket[round]);
+          remaining = true;
+        }
+      }
+      round++;
+    }
+    diverseOrderMap = new Map(ordered.map((p, idx) => [p.id, idx]));
+  };
+
+  // Match helper allowing us to exclude one dimension for accurate dynamic facet counts!
+  const matchesPlant = (
+    p: PlantIndexItem,
+    exclude?: "cat" | "foliage" | "zone" | "light" | "growth" | "traits"
+  ) => {
+    const q = norm(state.search.trim());
+    if (exclude !== "cat" && state.category !== "all" && p.cat !== state.category) return false;
+    if (exclude !== "foliage" && state.foliage !== "all" && p.foliage !== state.foliage) return false;
+    if (exclude !== "zone" && state.zone !== "all" && p.zone !== state.zone) return false;
+    if (exclude !== "light" && state.light !== "all" && p.light !== state.light) return false;
+    if (exclude !== "growth" && state.growth !== "all" && p.growth !== state.growth) return false;
+    if (q) {
+      const hay = norm(`${p.name} ${p.botanical} ${p.catLabel} ${p.foliage}`);
+      if (!hay.includes(q)) return false;
+    }
+    if (exclude !== "traits" && state.traits.size > 0) {
+      const keys = p.traitKeys || [];
+      if (state.traitMode === "and") {
+        for (const t of state.traits) if (!keys.includes(t)) return false;
+      } else {
+        let hit = false;
+        for (const t of state.traits) if (keys.includes(t)) { hit = true; break; }
+        if (!hit) return false;
+      }
+    }
+    return true;
+  };
+
+  // Sync URL query string (shareable / refresh-safe filters!)
+  const syncUrl = () => {
+    const params = new URLSearchParams();
+    if (state.category !== "all") params.set("cat", state.category);
+    if (state.search.trim()) params.set("q", state.search.trim());
+    if (state.foliage !== "all") params.set("foliage", state.foliage);
+    if (state.zone !== "all") params.set("zone", state.zone);
+    if (state.light !== "all") params.set("light", state.light);
+    if (state.growth !== "all") params.set("growth", state.growth);
+    if (state.traits.size > 0) params.set("trait", Array.from(state.traits).join(","));
+    if (state.traitMode !== "and") params.set("tmode", state.traitMode);
+    if (state.sort !== "random") params.set("sort", state.sort);
+    const qs = params.toString();
+    const newUrl = qs ? `${window.location.pathname}?${qs}` : window.location.pathname;
+    window.history.replaceState({}, "", newUrl);
+  };
+
+  // Dynamic facet counts so users never blindly pick a 0-result filter!
+  const updateFacetCounts = () => {
+    // 1. Category pill counts
+    const baseForCat = allPlants.filter((p) => matchesPlant(p, "cat"));
+    const catCounts = new Map<string, number>();
+    for (const p of baseForCat) catCounts.set(p.cat, (catCounts.get(p.cat) || 0) + 1);
+    catTabs.forEach((btn) => {
+      const id = btn.dataset.catId || "all";
+      const c = id === "all" ? baseForCat.length : catCounts.get(id) || 0;
+      const badge = btn.querySelector(`[data-cat-count="${id}"]`);
+      if (badge) badge.textContent = String(c);
+      const shouldDim = c === 0 && state.category !== id && id !== "all";
+      btn.classList.toggle("is-empty", shouldDim);
+    });
+
+    // 2. Select option dynamic counts (Foliage, Zone, Light, Growth)
+    const refreshSelect = (
+      sel: HTMLSelectElement | null,
+      dim: "foliage" | "zone" | "light" | "growth",
+      allPrefix: string,
+      formatLabel: (val: string, cnt: number) => string
+    ) => {
+      if (!sel) return;
+      const base = allPlants.filter((p) => matchesPlant(p, dim));
+      const counts = new Map<string, number>();
+      for (const p of base) counts.set(p[dim], (counts.get(p[dim]) || 0) + 1);
+      Array.from(sel.options).forEach((opt) => {
+        if (opt.value === "all") {
+          opt.textContent = `${allPrefix} (${base.length})`;
+          opt.disabled = false;
+        } else {
+          const cnt = counts.get(opt.value) || 0;
+          opt.textContent = formatLabel(opt.value, cnt);
+          opt.disabled = cnt === 0 && sel.value !== opt.value;
+        }
+      });
+    };
+
+    refreshSelect(foliageSelect, "foliage", "Tümü", (v, c) => `${v} (${c})`);
+    refreshSelect(zoneSelect, "zone", "Tüm Bölgeler", (v, c) => `Zone ${v}${v === "6A" ? " — Ankara" : ""} (${c})`);
+    refreshSelect(lightSelect, "light", "Tümü", (v, c) => `${v} (${c})`);
+    refreshSelect(growthSelect, "growth", "Tümü", (v, c) => `${v} (${c})`);
+
+    // 3. Trait pictogram counts (reflects adding that trait under current mode!)
+    const baseNoTraits = allPlants.filter((p) => matchesPlant(p, "traits"));
+    const curFiltered = state.traitMode === "and" ? filtered : baseNoTraits;
+    traitBtns.forEach((btn) => {
+      const key = btn.dataset.trait || "";
+      const active = state.traits.has(key);
+      let cnt = 0;
+      if (state.traitMode === "and") {
+        // Count plants in current filtered set that also have this trait (or if active, current count)
+        const pool = active ? filtered : curFiltered;
+        for (const p of pool) if ((p.traitKeys || []).includes(key)) cnt++;
+      } else {
+        for (const p of baseNoTraits) if ((p.traitKeys || []).includes(key)) cnt++;
+      }
+      const badge = btn.querySelector(`[data-trait-count="${key}"]`);
+      if (badge) badge.textContent = String(cnt);
+      btn.classList.toggle("is-empty", cnt === 0 && !active);
+      btn.disabled = cnt === 0 && !active;
+    });
+
+    // 4. Traits toggle badge
+    if (traitsActiveBadge) {
+      traitsActiveBadge.textContent = String(state.traits.size);
+      traitsActiveBadge.hidden = state.traits.size === 0;
+    }
+  };
+
+  // Render removable active filter chips right above the results
+  const renderActiveChips = () => {
+    if (!activeChipsEl) return;
+    const chips: { label: string; action: string }[] = [];
+    if (state.category !== "all") {
+      const lbl = catTabs.find((t) => t.dataset.catId === state.category)?.querySelector(".pc-cat-lbl")?.textContent || state.category;
+      chips.push({ label: lbl, action: "clear:cat" });
+    }
+    if (state.search.trim()) chips.push({ label: `Arama: “${state.search.trim()}”`, action: "clear:search" });
+    if (state.foliage !== "all") chips.push({ label: state.foliage, action: "clear:foliage" });
+    if (state.zone !== "all") chips.push({ label: `Zone ${state.zone}`, action: "clear:zone" });
+    if (state.light !== "all") chips.push({ label: state.light, action: "clear:light" });
+    if (state.growth !== "all") chips.push({ label: `${state.growth} Büyüme`, action: "clear:growth" });
+    for (const key of state.traits) {
+      chips.push({ label: traitMap[key]?.label || key, action: `clear:trait:${key}` });
+    }
+
+    activeChipsEl.innerHTML = chips
+      .map(
+        (c) =>
+          `<button type="button" class="pc-active-chip" data-clear="${escapeHtml(c.action)}"><span>${escapeHtml(
+            c.label
+          )}</span><span aria-hidden="true">×</span></button>`
+      )
+      .join("");
+
+    if (resetAllBtn) resetAllBtn.hidden = chips.length === 0;
+  };
+
+  const renderCardHtml = (plant: PlantIndexItem) => {
+    const lIcon = lightIcons[plant.light] || "/images/icons-asaf/sun.png";
+    const traitsHtml = (plant.traitKeys || [])
+      .slice(0, 4)
+      .map((k) => {
+        const t = traitMap[k];
+        if (!t) return "";
+        return `<a href="/bitki-katalogu/ozellikler#trait-${escapeHtml(k)}" class="pc-card-trait-ico" title="${escapeHtml(t.label + ": " + t.meaning)}" aria-label="${escapeHtml(t.label)}">${t.svg}</a>`;
+      })
+      .join("");
+    return `
+      <article class="pc-card" data-id="${plant.id}">
+        <span class="pc-card-sparkle" aria-hidden="true"><i class="vt-icon">&#xe905;</i></span>
+        <a href="/bitki-katalogu/${escapeHtml(plant.slug)}" class="pc-card-media" aria-label="${escapeHtml(plant.name)}">
+          <img src="${escapeHtml(plant.image)}" alt="${escapeHtml(plant.name)} (${escapeHtml(plant.botanical)})" width="420" height="340" decoding="async" />
+          <span class="pc-zone-flower" title="USDA Zone ${escapeHtml(plant.zone)}">
+            <img src="${escapeHtml(flowerSvg)}" alt="" width="48" height="48" />
+            <span class="pc-zone-text">Z ${escapeHtml(plant.zone)}</span>
+          </span>
+          <div class="pc-media-badges">
+            <span class="pc-media-badge"><img src="${lIcon}" alt="" width="12" height="12" /><span>${escapeHtml(plant.light)}</span></span>
+            <span class="pc-media-badge"><img src="/images/icons-asaf/growth-filled.png" alt="" width="12" height="12" /><span>${escapeHtml(plant.growth)}</span></span>
+          </div>
+        </a>
+        <div class="pc-card-body">
+          <div class="pc-card-meta-top">
+            <span class="pc-card-cat">${escapeHtml(plant.catLabel)}</span>
+            <span class="pc-card-foliage">${escapeHtml(plant.foliage)}</span>
+          </div>
+          <h3 class="pc-card-title"><a href="/bitki-katalogu/${escapeHtml(plant.slug)}">${escapeHtml(plant.name)}</a></h3>
+          <p class="pc-card-latin">${escapeHtml(plant.botanical)}</p>
+          <div class="pc-card-traits" aria-label="Bitki özellikleri">${traitsHtml}</div>
+          <div class="pc-card-specs">
+            <span><strong>Boy:</strong> ${escapeHtml(plant.height)}</span>
+            <span><strong>Taç:</strong> ${escapeHtml(plant.spread)}</span>
+          </div>
+          <div class="pc-card-actions">
+            <a href="/bitki-katalogu/${escapeHtml(plant.slug)}" class="btn btn-green pc-card-btn">İncele</a>
+            <button type="button" class="btn btn-lime pc-card-btn" data-quote-open="${escapeHtml(plant.name)}">Teklif Al</button>
+          </div>
+        </div>
+      </article>
+    `;
+  };
+
+  const renderPagination = (totalPages: number) => {
+    if (!pagEl) return;
+    if (totalPages <= 1) {
+      pagEl.innerHTML = "";
+      return;
+    }
+    const pages: (number | string)[] = [];
+    pages.push(1);
+    if (currentPage > 3) pages.push("...");
+    for (let i = Math.max(2, currentPage - 1); i <= Math.min(totalPages - 1, currentPage + 1); i++) pages.push(i);
+    if (currentPage < totalPages - 2) pages.push("...");
+    if (totalPages > 1) pages.push(totalPages);
+
+    pagEl.innerHTML = [
+      `<button type="button" class="pc-page-btn" data-page="${currentPage - 1}" ${currentPage === 1 ? "disabled" : ""} aria-label="Önceki sayfa">←</button>`,
+      ...pages.map((p) =>
+        typeof p === "string"
+          ? `<span class="pc-page-dots">…</span>`
+          : `<button type="button" class="pc-page-btn${p === currentPage ? " is-active" : ""}" data-page="${p}" ${p === currentPage ? 'aria-current="page"' : ""}>${p}</button>`
+      ),
+      `<button type="button" class="pc-page-btn" data-page="${currentPage + 1}" ${currentPage === totalPages ? "disabled" : ""} aria-label="Sonraki sayfa">→</button>`,
+    ].join("");
+  };
+
+  const renderPage = (scrollToTop = false) => {
+    if (!grid) return;
+    const totalPages = Math.max(1, Math.ceil(filtered.length / PER_PAGE));
+    if (currentPage > totalPages) currentPage = totalPages;
+    if (currentPage < 1) currentPage = 1;
+    const start = (currentPage - 1) * PER_PAGE;
+    grid.innerHTML = filtered.slice(start, start + PER_PAGE).map(renderCardHtml).join("");
+    if (countEl) countEl.textContent = String(filtered.length);
+    if (pageInfoEl) pageInfoEl.textContent = filtered.length > 0 ? `(Sayfa ${currentPage} / ${totalPages})` : "";
+    if (emptyEl) emptyEl.hidden = filtered.length > 0;
+    renderPagination(totalPages);
+    if (scrollToTop) {
+      document.getElementById("pc-filter-dock")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  };
+
+  const applyFilters = (resetPage = true) => {
+    if (allPlants.length === 0) return;
+    if (resetPage) currentPage = 1;
+    filtered = allPlants.filter((p) => matchesPlant(p));
+    if (state.sort === "za") filtered.sort((a, b) => b.name.localeCompare(a.name, "tr"));
+    else if (state.sort === "newest") filtered.sort((a, b) => b.id - a.id);
+    else if (state.sort === "az") filtered.sort((a, b) => a.name.localeCompare(b.name, "tr"));
+    else filtered.sort((a, b) => (diverseOrderMap.get(a.id) ?? 9999) - (diverseOrderMap.get(b.id) ?? 9999));
+    updateFacetCounts();
+    renderActiveChips();
+    renderPage(false);
+    syncUrl();
+  };
+
+  // Traits drawer toggle
+  traitsToggle?.addEventListener("click", () => {
+    if (!traitsDrawer || !traitsToggle) return;
+    const isHidden = traitsDrawer.hasAttribute("hidden");
+    if (isHidden) traitsDrawer.removeAttribute("hidden");
+    else traitsDrawer.setAttribute("hidden", "");
+    traitsToggle.setAttribute("aria-expanded", isHidden ? "true" : "false");
+    traitsToggle.classList.toggle("is-open", isHidden);
+  });
+
+  // AND/OR trait mode buttons
+  traitModeBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.traitMode = (btn.dataset.traitMode as "and" | "or") || "and";
+      traitModeBtns.forEach((b) => b.classList.toggle("is-active", b === btn));
+      applyFilters(true);
+    });
+  });
+
+  // Active chip removal
+  activeChipsEl?.addEventListener("click", (e) => {
+    const btn = (e.target as HTMLElement).closest<HTMLButtonElement>("[data-clear]");
+    if (!btn) return;
+    const act = btn.dataset.clear || "";
+    if (act === "clear:cat") {
+      state.category = "all";
+      catTabs.forEach((t, i) => {
+        t.classList.toggle("is-active", i === 0);
+        t.setAttribute("aria-selected", i === 0 ? "true" : "false");
+      });
+    } else if (act === "clear:search") {
+      state.search = "";
+      if (searchInput) searchInput.value = "";
+    } else if (act === "clear:foliage") {
+      state.foliage = "all";
+      if (foliageSelect) foliageSelect.value = "all";
+    } else if (act === "clear:zone") {
+      state.zone = "all";
+      if (zoneSelect) zoneSelect.value = "all";
+    } else if (act === "clear:light") {
+      state.light = "all";
+      if (lightSelect) lightSelect.value = "all";
+    } else if (act === "clear:growth") {
+      state.growth = "all";
+      if (growthSelect) growthSelect.value = "all";
+    } else if (act.startsWith("clear:trait:")) {
+      const k = act.replace("clear:trait:", "");
+      state.traits.delete(k);
+      traitBtns.find((b) => b.dataset.trait === k)?.classList.remove("is-active");
+    }
+    applyFilters(true);
+  });
+
+  pagEl?.addEventListener("click", (e) => {
+    const btn = (e.target as HTMLElement).closest<HTMLButtonElement>("[data-page]");
+    if (!btn || btn.disabled) return;
+    currentPage = Number(btn.dataset.page || "1");
+    renderPage(true);
+  });
+
+  catTabs.forEach((tab) => {
+    tab.addEventListener("click", () => {
+      state.category = tab.dataset.catId || "all";
+      catTabs.forEach((t) => {
+        const active = t === tab;
+        t.classList.toggle("is-active", active);
+        t.setAttribute("aria-selected", active ? "true" : "false");
+      });
+      applyFilters(true);
+    });
+  });
+
+  searchInput?.addEventListener("input", () => { state.search = searchInput.value; applyFilters(true); });
+  foliageSelect?.addEventListener("change", () => { state.foliage = foliageSelect.value; applyFilters(true); });
+  zoneSelect?.addEventListener("change", () => { state.zone = zoneSelect.value; applyFilters(true); });
+  lightSelect?.addEventListener("change", () => { state.light = lightSelect.value; applyFilters(true); });
+  growthSelect?.addEventListener("change", () => { state.growth = growthSelect.value; applyFilters(true); });
+  sortSelect?.addEventListener("change", () => { state.sort = sortSelect.value; applyFilters(true); });
+
+  traitBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const t = btn.dataset.trait || "";
+      if (!t) return;
+      if (state.traits.has(t)) {
+        state.traits.delete(t);
+        btn.classList.remove("is-active");
+      } else {
+        state.traits.add(t);
+        btn.classList.add("is-active");
+      }
+      applyFilters(true);
+    });
+  });
+
+  const resetAll = () => {
+    state.category = "all";
+    state.search = "";
+    state.foliage = "all";
+    state.zone = "all";
+    state.light = "all";
+    state.growth = "all";
+    state.traits.clear();
+    state.traitMode = "and";
+    state.sort = "random";
+    if (searchInput) searchInput.value = "";
+    if (foliageSelect) foliageSelect.value = "all";
+    if (zoneSelect) zoneSelect.value = "all";
+    if (lightSelect) lightSelect.value = "all";
+    if (growthSelect) growthSelect.value = "all";
+    if (sortSelect) sortSelect.value = "random";
+    catTabs.forEach((t, i) => {
+      t.classList.toggle("is-active", i === 0);
+      t.setAttribute("aria-selected", i === 0 ? "true" : "false");
+    });
+    traitBtns.forEach((b) => b.classList.remove("is-active"));
+    traitModeBtns.forEach((b, i) => b.classList.toggle("is-active", i === 0));
+    applyFilters(true);
+  };
+
+  resetAllBtn?.addEventListener("click", resetAll);
+  document.getElementById("pc-empty-reset")?.addEventListener("click", resetAll);
+
+  // Hydrate full 624-plant index & restore URL query params
+  const params = new URLSearchParams(window.location.search);
+  fetch("/data/plants-index.json")
+    .then((r) => r.json())
+    .then((data: PlantIndexItem[]) => {
+      allPlants = data;
+      buildDiverseOrder(data);
+      const pCat = params.get("cat");
+      if (pCat) {
+        const catBtn = catTabs.find((t) => t.dataset.catId === pCat);
+        if (catBtn) {
+          state.category = pCat;
+          catTabs.forEach((t) => {
+            const act = t === catBtn;
+            t.classList.toggle("is-active", act);
+            t.setAttribute("aria-selected", act ? "true" : "false");
+          });
+        }
+      }
+      const pQ = params.get("q");
+      if (pQ && searchInput) { state.search = pQ; searchInput.value = pQ; }
+      const pFol = params.get("foliage");
+      if (pFol && foliageSelect) { state.foliage = pFol; foliageSelect.value = pFol; }
+      const pZone = params.get("zone");
+      if (pZone && zoneSelect) { state.zone = pZone; zoneSelect.value = pZone; }
+      const pLight = params.get("light");
+      if (pLight && lightSelect) { state.light = pLight; lightSelect.value = pLight; }
+      const pGrowth = params.get("growth");
+      if (pGrowth && growthSelect) { state.growth = pGrowth; growthSelect.value = pGrowth; }
+      const pSort = params.get("sort");
+      if (pSort && sortSelect) { state.sort = pSort; sortSelect.value = pSort; }
+      const pMode = params.get("tmode");
+      if (pMode === "or") {
+        state.traitMode = "or";
+        traitModeBtns.forEach((b) => b.classList.toggle("is-active", b.dataset.traitMode === "or"));
+      }
+      const pTrait = params.get("trait");
+      if (pTrait) {
+        let anyOpened = false;
+        pTrait.split(",").forEach((k) => {
+          const btn = traitBtns.find((b) => b.dataset.trait === k.trim());
+          if (btn) {
+            state.traits.add(k.trim());
+            btn.classList.add("is-active");
+            anyOpened = true;
+          }
+        });
+        if (anyOpened && traitsDrawer && traitsToggle) {
+          traitsDrawer.removeAttribute("hidden");
+          traitsToggle.setAttribute("aria-expanded", "true");
+          traitsToggle.classList.add("is-open");
+        }
+      }
+      applyFilters(true);
+    })
+    .catch((err) => console.error("Catalog index load error:", err));
+
+  // Quick Quote Modal
+  const modal = document.getElementById("plant-quote-modal");
+  const modalPlantInput = document.getElementById("pc-modal-plant") as HTMLInputElement | null;
+  const modalStatus = document.getElementById("pc-modal-status");
+  const modalForm = document.getElementById("pc-modal-form") as HTMLFormElement | null;
+
+  const openModal = (plantName: string) => {
+    if (modalPlantInput) modalPlantInput.value = plantName;
+    if (modalStatus) modalStatus.textContent = "";
+    modal?.removeAttribute("hidden");
+    document.body.style.overflow = "hidden";
+  };
+  const closeModal = () => {
+    modal?.setAttribute("hidden", "");
+    document.body.style.overflow = "";
+  };
+  document.addEventListener("click", (e) => {
+    const btn = (e.target as HTMLElement).closest<HTMLElement>("[data-quote-open]");
+    if (btn) openModal(btn.dataset.quoteOpen || "Bitki Teklifi");
+  });
+  document.querySelectorAll("[data-quote-close]").forEach((el) => el.addEventListener("click", closeModal));
+  window.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && modal && !modal.hasAttribute("hidden")) closeModal();
+  });
+  modalForm?.addEventListener("submit", (e) => {
+    e.preventDefault();
+    if (modalStatus) modalStatus.textContent = "Talebiniz alındı! Fidanlık ekibimiz en kısa sürede dönüş yapacaktır.";
+    const saved = modalPlantInput?.value || "";
+    modalForm.reset();
+    if (modalPlantInput) modalPlantInput.value = saved;
+  });
+</script>
+
+<style is:global>
+  .catalog-page {
+    background-color: var(--color-surface-white);
+    color: var(--color-ink-dark);
+  }
+
+  .pc-container {
+    width: 100%;
+    max-width: 1440px;
+    margin-inline: auto;
+    padding-inline: 32px;
+  }
+
+  /* 1. Compact Top Hero Header */
+  .pc-top-hero {
+    padding: 18px 0 18px;
+  }
+
+  .pc-hero-bar {
+    background: var(--color-surface-cream);
+    border-radius: 20px;
+    padding: 78px 32px 28px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 18px;
+  }
+
+  .pc-hero-bar-left {
+    max-width: 780px;
+    margin: 0 auto;
+    text-align: center;
+  }
+
+  .pc-hero-title {
+    margin: 6px 0 8px;
+    font-size: clamp(28px, 3vw, 40px);
+    line-height: 1.1;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    color: var(--color-ink-dark);
+  }
+
+  .pc-hero-desc {
+    margin: 0 auto;
+    max-width: 680px;
+    font-size: 15px;
+    line-height: 1.5;
+    color: rgba(12, 47, 37, 0.78);
+  }
+
+  .pc-hero-bar-right {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .pc-guide-pill-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 11px 16px;
+    border-radius: 999px;
+    background: #fff;
+    border: 1px solid rgba(16, 85, 31, 0.16);
+    color: var(--color-ink-dark);
+    font-size: 13.5px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.2s ease;
+  }
+
+  .pc-guide-pill-link:hover {
+    background: var(--color-accent-lime);
+    border-color: var(--color-accent-lime);
+  }
+
+  .pc-hero-quote-btn {
+    padding: 12px 20px;
+  }
+
+  /* 2. Top-First Horizontal Filter Dock */
+  .pc-filter-dock {
+    padding: 0 0 26px;
+    scroll-margin-top: 86px;
+  }
+
+  .pc-dock-card {
+    background: var(--color-surface-cream);
+    border: 1px solid rgba(16, 85, 31, 0.1);
+    border-radius: 20px;
+    padding: 18px 20px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  /* Row 1: Category Pills */
+  .pc-cats-bar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    padding-bottom: 14px;
+    border-bottom: 1px solid rgba(12, 47, 37, 0.08);
+  }
+
+  .pc-cat-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 11px;
+    border-radius: 999px;
+    border: 1px solid rgba(16, 85, 31, 0.14);
+    background: #fff;
+    color: var(--color-ink-dark);
+    font-family: inherit;
+    font-size: 12.75px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+  }
+
+  .pc-cat-tab:hover {
+    border-color: var(--color-brand-green);
+    background: #f2f6dc;
+  }
+
+  .pc-cat-tab.is-active {
+    background: var(--color-brand-green);
+    border-color: var(--color-brand-green);
+    color: #fff;
+  }
+
+  .pc-cat-tab.is-empty {
+    opacity: 0.45;
+  }
+
+  .pc-cat-flower {
+    font-size: 10px;
+    color: var(--color-brand-green);
+  }
+
+  .pc-cat-tab.is-active .pc-cat-flower {
+    color: var(--color-accent-lime);
+  }
+
+  .pc-cat-count {
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: rgba(16, 85, 31, 0.08);
+    color: var(--color-brand-green);
+  }
+
+  .pc-cat-tab.is-active .pc-cat-count {
+    background: rgba(199, 220, 73, 0.25);
+    color: var(--color-accent-lime);
+  }
+
+  /* Row 2: Horizontal Core Filter Controls */
+  .pc-controls-row {
+    display: grid;
+    grid-template-columns: minmax(220px, 1.8fr) repeat(4, minmax(135px, 1fr)) minmax(150px, 1fr);
+    gap: 10px;
+    align-items: end;
+  }
+
+  .pc-ctrl {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+  }
+
+  .pc-ctrl-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--color-brand-green);
+    white-space: nowrap;
+  }
+
+  .pc-ctrl-input,
+  .pc-ctrl-select,
+  .pc-traits-toggle {
+    width: 100%;
+    height: 42px;
+    padding: 0 12px;
+    border-radius: 10px;
+    border: 1px solid rgba(16, 85, 31, 0.16);
+    background: #fff;
+    color: var(--color-ink-dark);
+    font-family: inherit;
+    font-size: 13.5px;
+    outline: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .pc-ctrl-input:focus,
+  .pc-ctrl-select:focus {
+    border-color: var(--color-brand-green);
+    box-shadow: 0 0 0 3px rgba(16, 85, 31, 0.1);
+  }
+
+  .pc-traits-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    cursor: pointer;
+    font-weight: 600;
+  }
+
+  .pc-traits-toggle.is-open {
+    background: var(--color-brand-green);
+    border-color: var(--color-brand-green);
+    color: #fff;
+  }
+
+  .pc-traits-badge[hidden] {
+    display: none;
+  }
+
+  .pc-traits-badge {
+    min-width: 20px;
+    height: 20px;
+    padding: 0 6px;
+    border-radius: 999px;
+    background: var(--color-accent-lime);
+    color: var(--color-ink-dark);
+    font-size: 11px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .pc-traits-caret {
+    transition: transform 0.2s ease;
+  }
+
+  .pc-traits-toggle.is-open .pc-traits-caret {
+    transform: rotate(180deg);
+  }
+
+  /* Collapsible Traits Drawer */
+  .pc-traits-drawer {
+    padding: 14px 16px;
+    background: #fff;
+    border: 1px solid rgba(16, 85, 31, 0.1);
+    border-radius: 14px;
+  }
+
+  .pc-traits-drawer[hidden] {
+    display: none;
+  }
+
+  .pc-traits-drawer-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+
+  .pc-traits-mode {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .pc-mode-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: rgba(12, 47, 37, 0.72);
+  }
+
+  .pc-mode-pills {
+    display: inline-flex;
+    background: var(--color-surface-cream);
+    padding: 3px;
+    border-radius: 999px;
+    gap: 2px;
+  }
+
+  .pc-mode-btn {
+    border: 0;
+    background: transparent;
+    padding: 5px 11px;
+    border-radius: 999px;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    color: rgba(12, 47, 37, 0.75);
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .pc-mode-btn.is-active {
+    background: var(--color-brand-green);
+    color: #fff;
+  }
+
+  .pc-f-guide-link {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--color-brand-green);
+    text-decoration: underline;
+  }
+
+  .pc-traits-list {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .pc-trait-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 11px;
+    border-radius: 999px;
+    border: 1px solid rgba(16, 85, 31, 0.16);
+    background: var(--color-surface-cream);
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--color-ink-dark);
+    cursor: pointer;
+    transition: all 0.18s ease;
+  }
+
+  .pc-trait-chip:hover:not(:disabled) {
+    border-color: var(--color-brand-green);
+    background: #eef4cf;
+  }
+
+  .pc-trait-chip.is-active {
+    background: var(--color-brand-green);
+    border-color: var(--color-brand-green);
+    color: #fff;
+  }
+
+  .pc-trait-chip.is-empty,
+  .pc-trait-chip:disabled {
+    opacity: 0.36;
+    cursor: not-allowed;
+  }
+
+  .pc-trait-svg {
+    width: 15px;
+    height: 15px;
+    display: inline-flex;
+    color: var(--color-brand-green);
+    flex-shrink: 0;
+  }
+
+  .pc-trait-svg svg {
+    width: 15px;
+    height: 15px;
+  }
+
+  .pc-trait-chip.is-active .pc-trait-svg {
+    color: var(--color-accent-lime);
+  }
+
+  .pc-trait-count {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: rgba(16, 85, 31, 0.1);
+    color: var(--color-brand-green);
+  }
+
+  .pc-trait-chip.is-active .pc-trait-count {
+    background: rgba(199, 220, 73, 0.28);
+    color: var(--color-accent-lime);
+  }
+
+  /* Row 3: Active Filter Chips & Status Bar */
+  .pc-status-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+    padding-top: 10px;
+    border-top: 1px solid rgba(12, 47, 37, 0.08);
+  }
+
+  .pc-active-chips-wrap {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .pc-count-wrap {
+    font-size: 14px;
+    color: var(--color-ink-dark);
+    display: inline-flex;
+    align-items: baseline;
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+
+  .pc-total-note {
+    font-size: 12.5px;
+    color: rgba(12, 47, 37, 0.6);
+  }
+
+  .pc-active-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .pc-active-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    border: 0;
+    background: var(--color-accent-lime);
+    color: var(--color-ink-dark);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: opacity 0.2s ease;
+  }
+
+  .pc-active-chip:hover {
+    opacity: 0.85;
+  }
+
+  .pc-status-right {
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+
+  .pc-reset-btn {
+    background: transparent;
+    border: 0;
+    padding: 4px 6px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--color-brand-green);
+    text-decoration: underline;
+    cursor: pointer;
+  }
+
+  .pc-sort-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .pc-sort-label {
+    font-size: 13px;
+    color: rgba(12, 47, 37, 0.7);
+  }
+
+  .pc-sort-select {
+    height: 36px;
+    padding: 0 10px;
+    border-radius: 8px;
+    border: 1px solid rgba(16, 85, 31, 0.16);
+    background: #fff;
+    font-family: inherit;
+    font-size: 13px;
+    color: var(--color-ink-dark);
+  }
+
+  /* 3. Full-Width 4-Column Plant Grid */
+  .pc-workspace {
+    padding-bottom: 56px;
+  }
+
+  .pc-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 20px;
+  }
+
+  .pc-card {
+    position: relative;
+    background: var(--color-surface-cream);
+    border: 1px solid rgba(16, 85, 31, 0.08);
+    border-radius: 16px;
+    padding: 13px;
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+  }
+
+  .pc-card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(16, 85, 31, 0.26);
+    box-shadow: 0 16px 32px rgba(12, 47, 37, 0.08);
+  }
+
+  .pc-card-sparkle {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    z-index: 3;
+    font-size: 15px;
+    color: #fff;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+    pointer-events: none;
+  }
+
+  .pc-card:hover .pc-card-sparkle {
+    opacity: 1;
+  }
+
+  .pc-card-media {
+    position: relative;
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 3.25;
+    border-radius: 12px;
+    overflow: hidden;
+    background: #fff;
+    margin-bottom: 12px;
+  }
+
+  .pc-card-media > img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .pc-card:hover .pc-card-media > img {
+    transform: scale(1.05);
+  }
+
+  .pc-zone-flower {
+    position: absolute;
+    top: 9px;
+    left: 9px;
+    width: 48px;
+    height: 48px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .pc-zone-flower img {
+    width: 48px;
+    height: 48px;
+    object-fit: contain;
+  }
+
+  .pc-zone-text {
+    position: absolute;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--color-ink-dark);
+  }
+
+  .pc-media-badges {
+    position: absolute;
+    left: 9px;
+    right: 9px;
+    bottom: 9px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+
+  .pc-media-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 8px;
+    border-radius: 999px;
+    background: rgba(247, 248, 237, 0.94);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--color-ink-dark);
+    backdrop-filter: blur(4px);
+  }
+
+  .pc-media-badge img {
+    width: 12px !important;
+    height: 12px !important;
+    object-fit: contain !important;
+    flex-shrink: 0;
+  }
+
+  .pc-card-body {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+  }
+
+  .pc-card-meta-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-bottom: 5px;
+  }
+
+  .pc-card-cat {
+    font-size: 10.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--color-brand-green);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .pc-card-foliage {
+    font-size: 10.5px;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: #fff;
+    color: rgba(12, 47, 37, 0.72);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .pc-card-title {
+    margin: 0 0 3px;
+    font-size: 16.5px;
+    line-height: 1.28;
+    font-weight: 600;
+  }
+
+  .pc-card-title a {
+    color: var(--color-ink-dark);
+    text-decoration: none;
+  }
+
+  .pc-card-title a:hover {
+    color: var(--color-brand-green);
+  }
+
+  .pc-card-latin {
+    margin: 0 0 10px;
+    font-size: 12.5px;
+    font-style: italic;
+    color: rgba(12, 47, 37, 0.62);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .pc-card-traits {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+    margin: 0 0 12px;
+    min-height: 34px;
+  }
+
+  .pc-card-trait-ico {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: #fff;
+    border: 1px solid rgba(16, 85, 31, 0.14);
+    color: var(--color-brand-green);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+  }
+
+  .pc-card-trait-ico svg {
+    width: 15px;
+    height: 15px;
+  }
+
+  .pc-card-trait-ico:hover {
+    background: var(--color-accent-lime);
+    color: var(--color-ink-dark);
+    border-color: var(--color-accent-lime);
+  }
+
+  .pc-card-specs {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 12px;
+    color: rgba(12, 47, 37, 0.78);
+    padding: 8px 0;
+    border-top: 1px solid rgba(12, 47, 37, 0.08);
+    margin-bottom: 10px;
+    margin-top: auto;
+  }
+
+  .pc-card-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .pc-card-btn {
+    width: 100%;
+    justify-content: center;
+    padding: 10px 10px;
+    font-size: 13px;
+  }
+
+  /* Empty State */
+  .pc-empty {
+    text-align: center;
+    padding: 64px 24px;
+    background: var(--color-surface-cream);
+    border-radius: 22px;
+    margin-top: 12px;
+  }
+
+  .pc-empty[hidden] { display: none; }
+
+  .pc-empty-icon {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: var(--color-accent-lime);
+    color: var(--color-brand-green);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    margin-bottom: 16px;
+  }
+
+  .pc-empty h3 { margin: 0 0 8px; font-size: 22px; }
+  .pc-empty p { margin: 0 0 22px; color: rgba(12, 47, 37, 0.72); }
+
+  /* Pagination */
+  .pc-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 40px;
+    flex-wrap: wrap;
+  }
+
+  .pc-page-btn {
+    min-width: 40px;
+    height: 40px;
+    padding: 0 12px;
+    border-radius: 10px;
+    border: 1px solid rgba(16, 85, 31, 0.16);
+    background: var(--color-surface-cream);
+    color: var(--color-ink-dark);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .pc-page-btn:hover:not(:disabled) {
+    border-color: var(--color-brand-green);
+    background: #eef4cf;
+  }
+
+  .pc-page-btn.is-active {
+    background: var(--color-brand-green);
+    border-color: var(--color-brand-green);
+    color: #fff;
+  }
+
+  .pc-page-btn:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+  }
+
+  .pc-page-dots {
+    color: rgba(12, 47, 37, 0.45);
+    padding: 0 4px;
+  }
+
+  /* 4. Bottom CTA */
+  .pc-cta-sec { padding: 20px 0 76px; }
+
+  .pc-cta-box {
+    position: relative;
+    background: var(--color-brand-green);
+    color: #fff;
+    border-radius: 28px;
+    padding: 184px 48px 72px;
+    text-align: center;
+    overflow: visible;
+    margin-top: 76px;
+  }
+
+  .pc-cta-sparkle {
+    position: absolute;
+    font-size: 32px;
+    color: rgba(199, 220, 73, 0.3);
+  }
+  .pc-cta-sparkle-l { top: 152px; left: 44px; }
+  .pc-cta-sparkle-r { bottom: 36px; right: 44px; }
+
+  .pc-cta-inner {
+    max-width: 760px;
+    margin: 0 auto;
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+  .pc-cta-eyebrow {
+    color: var(--color-accent-lime);
+    display: block;
+    text-align: center;
+    margin: 0 auto 14px;
+    letter-spacing: 0.08em;
+  }
+  .pc-cta-title {
+    color: #fff;
+    margin: 0 auto 18px;
+    font-size: clamp(28px, 3vw, 42px);
+    line-height: 1.16;
+    text-align: center;
+  }
+  .pc-cta-desc {
+    margin: 0 auto 30px;
+    max-width: 620px;
+    font-size: 16px;
+    line-height: 1.65;
+    color: rgba(255, 255, 255, 0.86);
+    text-align: center;
+  }
+  .pc-cta-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 14px;
+  }
+
+  /* Quote Modal */
+  .pc-modal[hidden] { display: none; }
+  .pc-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .pc-modal-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(12, 47, 37, 0.72);
+    backdrop-filter: blur(4px);
+  }
+  .pc-modal-dialog {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    max-width: 560px;
+    background: var(--color-surface-cream);
+    border-radius: 22px;
+    padding: 34px;
+  }
+  .pc-modal-close {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 0;
+    background: #fff;
+    font-size: 22px;
+    cursor: pointer;
+  }
+  .pc-modal-title { margin: 8px 0 6px; font-size: 24px; }
+  .pc-modal-sub { margin: 0 0 20px; font-size: 14px; color: rgba(12, 47, 37, 0.72); }
+  .pc-modal-form { display: flex; flex-direction: column; gap: 14px; }
+  .pc-m-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .pc-m-field { display: flex; flex-direction: column; gap: 5px; }
+  .pc-m-field span { font-size: 12px; font-weight: 600; color: var(--color-brand-green); }
+  .pc-m-field input {
+    padding: 11px 13px;
+    border-radius: 8px;
+    border: 1px solid rgba(16, 85, 31, 0.2);
+    background: #fff;
+    font-family: inherit;
+    font-size: 14px;
+  }
+  .pc-m-actions { display: flex; flex-direction: column; gap: 8px; }
+  .pc-m-status { font-size: 13px; font-weight: 600; color: var(--color-brand-green); }
+
+  /* Responsive */
+  @media (max-width: 1220px) {
+    .pc-controls-row {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .pc-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 900px) {
+    .pc-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 767px) {
+    .pc-container { padding-inline: 16px; }
+    .pc-hero-bar { padding: 20px 18px; }
+    .pc-dock-card { padding: 14px; }
+    .pc-cats-bar {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      padding-bottom: 12px;
+      scrollbar-width: none;
+    }
+    .pc-cats-bar::-webkit-scrollbar { display: none; }
+    .pc-controls-row {
+      grid-template-columns: 1fr 1fr;
+    }
+    .pc-ctrl-search,
+    .pc-ctrl-traits-btn {
+      grid-column: 1 / -1;
+    }
+    .pc-grid {
+      grid-template-columns: 1fr;
+    }
+    .pc-m-row {
+      grid-template-columns: 1fr;
+    }
+    .pc-cta-box {
+      padding: 158px 22px 54px;
+      margin-top: 56px;
+    }
+    .pc-cta-sparkle-l { top: 142px; left: 20px; }
+  }
+</style>

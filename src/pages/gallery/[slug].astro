@@ -1,0 +1,23 @@
+---
+import { projectsData } from "../../data/projects";
+
+export function getStaticPaths() {
+  return projectsData.map((p) => ({ params: { slug: p.slug } }));
+}
+
+const { slug } = Astro.params;
+const target = `/projeler/${slug}`;
+---
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="refresh" content={`0;url=${target}`} />
+    <link rel="canonical" href={`https://asafpeyzaj.com${target}`} />
+    <title>Yönlendiriliyor — ASAF Peyzaj</title>
+  </head>
+  <body>
+    <script define:vars={{ target }}>window.location.replace(target);</script>
+    <p><a href={target}>Proje sayfasına git →</a></p>
+  </body>
+</html>

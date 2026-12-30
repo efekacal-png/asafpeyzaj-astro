@@ -1,0 +1,2058 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import Header from "../../components/Header.astro";
+import Footer from "../../components/Footer.astro";
+import ServiceGallerySlider from "../../components/ServiceGallerySlider.astro";
+import { siteData } from "../../data/site";
+import { servicesData, type ServiceDetail } from "../../data/services";
+import { serviceGuidesBySlug, serviceGalleriesBySlug } from "../../data/service-guides";
+
+export function getStaticPaths() {
+  return servicesData.map((service) => ({
+    params: { slug: service.slug },
+    props: { service },
+  }));
+}
+
+interface Props {
+  service: ServiceDetail;
+}
+
+const { service } = Astro.props;
+const { brand, newsletter } = siteData;
+const guide = serviceGuidesBySlug[service.slug];
+const gallery = serviceGalleriesBySlug[service.slug];
+const baseUrl = brand.websiteUrl || "https://asafpeyzaj.com";
+const pageUrl = `${baseUrl}/services/${service.slug}`;
+
+const serviceJsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "HomeAndConstructionBusiness",
+      "@id": `${baseUrl}/#organization`,
+      name: brand.name,
+      url: baseUrl,
+      telephone: brand.phone,
+      email: brand.email,
+      address: {
+        "@type": "PostalAddress",
+        streetAddress: "Alacaatlı Cd. No:22, Prof. Dr. Ahmet Taner Kışlalı",
+        addressLocality: "Çankaya",
+        addressRegion: "Ankara",
+        postalCode: "06810",
+        addressCountry: "TR",
+      },
+      geo: {
+        "@type": "GeoCoordinates",
+        latitude: 39.865725756809276,
+        longitude: 32.683866457523735,
+      },
+      openingHoursSpecification: [
+        {
+          "@type": "OpeningHoursSpecification",
+          dayOfWeek: [
+            "Monday",
+            "Tuesday",
+            "Wednesday",
+            "Thursday",
+            "Friday",
+            "Saturday",
+            "Sunday",
+          ],
+          opens: "08:00",
+          closes: "19:00",
+        },
+      ],
+      aggregateRating: {
+        "@type": "AggregateRating",
+        ratingValue: "4.3",
+        reviewCount: "35",
+        bestRating: "5",
+      },
+      areaServed: [
+        { "@type": "City", name: "Ankara" },
+        { "@type": "Country", name: "Türkiye" },
+      ],
+      sameAs: [brand.instagramUrl],
+    },
+    {
+      "@type": "Service",
+      "@id": `${pageUrl}#service`,
+      name: service.shortTitle,
+      description: service.seoDescription,
+      url: pageUrl,
+      image: `${baseUrl}${service.hero.image}`,
+      provider: { "@id": `${baseUrl}/#organization` },
+      areaServed: "Ankara, Türkiye",
+      serviceType: service.shortTitle,
+    },
+    {
+      "@type": "FAQPage",
+      "@id": `${pageUrl}#faq`,
+      mainEntity: service.faqSection.items.map((item) => ({
+        "@type": "Question",
+        name: item.question,
+        acceptedAnswer: {
+          "@type": "Answer",
+          text: item.answer,
+        },
+      })),
+    },
+    {
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Anasayfa", item: `${baseUrl}/` },
+        { "@type": "ListItem", position: 2, name: "Hizmetlerimiz", item: `${baseUrl}/services` },
+        { "@type": "ListItem", position: 3, name: service.shortTitle, item: pageUrl },
+      ],
+    },
+  ],
+};
+---
+
+<Layout
+  title={service.seoTitle}
+  description={service.seoDescription}
+  canonicalPath={`/services/${service.slug}`}
+  ogImage={service.hero.image}
+  jsonLd={serviceJsonLd}
+>
+  <Header />
+
+  <main id="top" class="gardering-page">
+    <!-- 1. Split Hero (a6748d9) -->
+    <section class="gp-hero">
+      <div class="container-wide">
+        <div class="gp-hero-grid">
+          <div class="gp-hero-card">
+            <span class="gp-corner-sparkle gp-hero-sparkle" aria-hidden="true">
+              <i class="vt-icon">&#xe905;</i>
+            </span>
+            <span class="eyebrow gp-enter gp-enter-1">{service.hero.eyebrow}</span>
+            <h1 class="gp-hero-title gp-enter gp-enter-2">{service.hero.title}</h1>
+            <p class="gp-hero-desc gp-enter gp-enter-3">{service.hero.description}</p>
+            <div class="gp-hero-cta gp-enter gp-enter-4">
+              <a href={service.hero.cta.href} class="btn btn-green">
+                {service.hero.cta.label}
+              </a>
+            </div>
+          </div>
+
+          <div class="gp-hero-photo-wrap" id="gp-hero-wrap">
+            <div
+              class="gp-hero-photo"
+              id="gp-hero-photo"
+              style={`background-image: url('${service.hero.image}')`}
+              role="img"
+              aria-label={service.hero.imageAlt}
+            ></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. What We Do + 4 Interactive Tabs (1983176) -->
+    <section class="gp-what reveal-sec">
+      <div class="container">
+        <div class="gp-what-top">
+          <div class="gp-what-left">
+            <span class="eyebrow anim-fade">{service.whatWeDo.eyebrow}</span>
+            <h2 class="section-title gp-what-title anim-fade anim-d50">
+              {service.whatWeDo.title.split("\n").map((line, i) => (
+                <>
+                  {i > 0 && <br />}
+                  {line}
+                </>
+              ))}
+            </h2>
+          </div>
+          <div class="gp-what-right anim-fade anim-d100">
+            {service.whatWeDo.description.split("\n").map((para) => (
+              <p class="gp-body-text">{para}</p>
+            ))}
+          </div>
+        </div>
+
+        <div class="gp-tabs anim-fade" id="gp-tabs">
+          <div class="gp-tabs-nav" role="tablist" aria-label={service.shortTitle}>
+            {service.whatWeDo.tabs.map((tab, idx) => (
+              <button
+                type="button"
+                role="tab"
+                class:list={["gp-tab-btn", { "is-active": idx === 0 }]}
+                aria-selected={idx === 0 ? "true" : "false"}
+                aria-controls={`gp-panel-${tab.id}`}
+                id={`gp-tab-${tab.id}`}
+                data-tab-index={idx}
+              >
+                <span class="gp-tab-flower" aria-hidden="true">
+                  <i class="vt-icon">&#xe907;</i>
+                </span>
+                <span>{tab.label}</span>
+              </button>
+            ))}
+          </div>
+
+          <div class="gp-tabs-panels">
+            {service.whatWeDo.tabs.map((tab, idx) => (
+              <div
+                role="tabpanel"
+                id={`gp-panel-${tab.id}`}
+                aria-labelledby={`gp-tab-${tab.id}`}
+                class:list={["gp-tab-panel", { "is-active": idx === 0 }]}
+                hidden={idx !== 0}
+              >
+                <div class="gp-tab-left">
+                  <h3 class="gp-tab-mobile-heading">
+                    <span class="gp-tab-flower" aria-hidden="true">
+                      <i class="vt-icon">&#xe907;</i>
+                    </span>
+                    <span>{tab.label}</span>
+                  </h3>
+                  <p class="gp-body-text gp-tab-desc">{tab.description}</p>
+                  <a href={tab.cta.href} class="btn btn-green">
+                    {tab.cta.label}
+                  </a>
+                </div>
+                <ul class="gp-flower-list gp-tab-right">
+                  {tab.bullets.map((bullet) => (
+                    <li class="gp-flower-item">
+                      <span class="gp-flower-circle" aria-hidden="true">
+                        <i class="vt-icon">&#xe907;</i>
+                      </span>
+                      <span class="gp-flower-text">{bullet}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2.5. Infinite Peeking Project Photo Slider (with Lightbox) -->
+    {gallery && (
+      <ServiceGallerySlider
+        title={gallery.title}
+        slides={gallery.slides}
+      />
+    )}
+
+    <!-- 3. More Gardening Services We Offer — Dark Green Flower Crown (36a0063) -->
+    <section class="gp-more reveal-sec">
+      <div class="container-wide">
+        <div class="gp-more-box vamtam-cp-flower-top">
+          <span class="gp-more-sparkle gp-more-sparkle-l anim-zoom" aria-hidden="true">
+            <i class="vt-icon">&#xe904;</i>
+          </span>
+          <span class="gp-more-sparkle gp-more-sparkle-r anim-zoom" aria-hidden="true">
+            <i class="vt-icon">&#xe905;</i>
+          </span>
+
+          <div class="gp-more-inner">
+            <span class="eyebrow gp-more-eyebrow anim-fade">
+              {service.moreServices.eyebrow}
+            </span>
+            <h2 class="section-title gp-more-title anim-fade anim-d50">
+              {service.moreServices.title.split("\n").map((line, i) => (
+                <>
+                  {i > 0 && <br />}
+                  {line}
+                </>
+              ))}
+            </h2>
+            <p class="gp-more-sub anim-fade anim-d100">
+              {service.moreServices.subtitle}
+            </p>
+
+            <div class="gp-more-grid">
+              {service.moreServices.items.map((item, idx) => (
+                <div class={`gp-more-item anim-slide-up anim-d${idx * 50}`}>
+                  <span class="gp-more-badge" aria-hidden="true">
+                    <span class="gp-more-dot"></span>
+                  </span>
+                  <h3 class="gp-more-item-title">{item.title}</h3>
+                  <p class="gp-more-item-desc">{item.description}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Why Choose Us — Experience the Difference in Gardering (def73e2) -->
+    <section class="gp-why reveal-sec">
+      <div class="container-wide">
+        <div class="gp-why-grid">
+          <div class="gp-why-card">
+            <span class="gp-corner-sparkle anim-zoom" aria-hidden="true">
+              <i class="vt-icon">&#xe905;</i>
+            </span>
+            <span class="eyebrow anim-fade">{service.whyChoose.eyebrow}</span>
+            <h2 class="section-title gp-why-title anim-fade anim-d50">
+              {service.whyChoose.title.split("\n").map((line, i) => (
+                <>
+                  {i > 0 && <br />}
+                  {line}
+                </>
+              ))}
+            </h2>
+            <p class="gp-body-text gp-why-desc anim-slide-up">
+              {service.whyChoose.description}
+            </p>
+            <ul class="gp-flower-list anim-slide-up anim-d50">
+              {service.whyChoose.bullets.map((bullet) => (
+                <li class="gp-flower-item">
+                  <span class="gp-flower-circle" aria-hidden="true">
+                    <i class="vt-icon">&#xe907;</i>
+                  </span>
+                  <span class="gp-flower-text">{bullet}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div
+            class="gp-why-photo"
+            style={`background-image: url('${service.whyChoose.image}')`}
+            role="img"
+            aria-label={service.whyChoose.imageAlt}
+          ></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. FAQ Accordion + What Our Clients Say Arched Card (4bfbca3) -->
+    <section class="gp-faq reveal-sec">
+      <div class="container">
+        <div class="gp-faq-grid">
+          <div class="gp-faq-left">
+            <span class="eyebrow anim-fade">{service.faqSection.eyebrow}</span>
+            <h2 class="section-title gp-faq-title anim-fade anim-d50">
+              {service.faqSection.title.split("\n").map((line, i) => (
+                <>
+                  {i > 0 && <br />}
+                  {line}
+                </>
+              ))}
+            </h2>
+
+            <div class="gp-accordion anim-fade anim-d100" id="gp-accordion">
+              {service.faqSection.items.map((item, idx) => (
+                <div class="gp-acc-item" data-acc-index={idx}>
+                  <button
+                    type="button"
+                    class="gp-acc-trigger"
+                    aria-expanded="false"
+                    aria-controls={`gp-acc-body-${idx}`}
+                    id={`gp-acc-head-${idx}`}
+                  >
+                    <span class="gp-acc-question">{item.question}</span>
+                    <span class="gp-acc-icon" aria-hidden="true">
+                      <i class="vt-icon gp-acc-plus">&#xe920;</i>
+                      <i class="vt-icon gp-acc-minus">&#xe921;</i>
+                    </span>
+                  </button>
+                  <div
+                    class="gp-acc-body"
+                    id={`gp-acc-body-${idx}`}
+                    role="region"
+                    aria-labelledby={`gp-acc-head-${idx}`}
+                  >
+                    <div class="gp-acc-body-inner">
+                      <p>{item.answer}</p>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <aside class="gp-reviews-card vamtam-cp-top">
+            <span class="gp-reviews-sparkle anim-zoom" aria-hidden="true">
+              <i class="vt-icon">&#xe905;</i>
+            </span>
+
+            <div class="gp-reviews-top">
+              <img
+                src={service.faqSection.reviewsCard.potIcon}
+                alt=""
+                width="68"
+                height="96"
+                class="gp-reviews-pot anim-zoom anim-d50"
+              />
+              <span class="eyebrow gp-reviews-eyebrow">
+                {service.faqSection.reviewsCard.eyebrow}
+              </span>
+              <h3 class="gp-reviews-title">
+                {service.faqSection.reviewsCard.title}
+              </h3>
+
+              <div class="gp-rating-row">
+                <div class="gp-rating-flower">
+                  <img
+                    src={brand.flowerSvg}
+                    alt=""
+                    width="54"
+                    height="54"
+                    class="gp-rating-flower-svg"
+                  />
+                  <span class="gp-rating-score">
+                    {service.faqSection.reviewsCard.ratingScore}
+                  </span>
+                </div>
+                <span class="gp-rating-label">
+                  {service.faqSection.reviewsCard.ratingLabel}
+                </span>
+              </div>
+            </div>
+
+            <div class="gp-reviews-media">
+              <div
+                class="gp-reviews-photo"
+                style={`background-image: url('${service.faqSection.reviewsCard.image}')`}
+                role="img"
+                aria-label="Asaf Peyzaj müşteri memnuniyeti"
+              ></div>
+              <a
+                href={service.faqSection.reviewsCard.cta.href}
+                class="btn btn-white gp-reviews-cta"
+              >
+                {service.faqSection.reviewsCard.cta.label}
+              </a>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5.5. Technical Guide — Minimalist 2-Column Editorial Layout (SEO/GEO/AI) -->
+    {guide && (
+      <section class="gp-guide reveal-sec" id="teknik-rehber">
+        <div class="container">
+          <div class="gp-guide-grid">
+            <div class="gp-guide-left">
+              <span class="eyebrow anim-fade">{guide.eyebrow}</span>
+              <h2 class="section-title gp-guide-title anim-fade anim-d50">{guide.title}</h2>
+              <p class="gp-guide-lead anim-slide-up">{guide.answerFirstSummary}</p>
+              <div class="gp-guide-prose">
+                {guide.deepDetails.map((para) => (
+                  <p class="gp-body-text">{para}</p>
+                ))}
+              </div>
+            </div>
+
+            <div class="gp-guide-right">
+              <h3 class="gp-guide-subhead">{guide.tableTitle}</h3>
+              <div class="gp-table-scroll">
+                <table class="gp-tech-table">
+                  <thead>
+                    <tr>
+                      {guide.tableHeaders.map((h) => (
+                        <th scope="col">{h}</th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {guide.tableRows.map((row) => (
+                      <tr>
+                        {row.map((cell, ci) => (
+                          ci === 0 ? (
+                            <th scope="row">{cell}</th>
+                          ) : (
+                            <td data-label={guide.tableHeaders[ci]}>{cell}</td>
+                          )
+                        ))}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <blockquote class="gp-expert-note">
+              <p>“{guide.expertQuote.text}”</p>
+              <footer>{guide.expertQuote.author}</footer>
+            </blockquote>
+
+            <div class="gp-areas-line">
+              <span class="gp-areas-label">{guide.serviceAreasTitle}:</span>{" "}
+              <span class="gp-areas-text">{guide.serviceAreas.join(" · ")}</span>
+            </div>
+          </div>
+        </div>
+      </section>
+    )}
+
+    <!-- 6. Get an Estimate — Cream Top + Parallax Photo + 3-Layer Flower CTA (ec89d36) -->
+    <section class="gp-estimate reveal-sec">
+      <div class="container-wide">
+        <div class="gp-est-top">
+          <div class="gp-est-inner">
+            <div class="gp-est-head">
+              <span class="eyebrow anim-fade">{service.estimate.eyebrow}</span>
+              <h2 class="section-title gp-est-title anim-fade anim-d50">
+                {service.estimate.title}
+              </h2>
+            </div>
+
+            <div class="gp-est-notes">
+              <div class="gp-est-note gp-est-left">
+                <span class="gp-est-sparkle gp-est-sparkle-l anim-zoom" aria-hidden="true">
+                  <i class="vt-icon">&#xe905;</i>
+                </span>
+                <p class="gp-est-note-text">
+                  {service.estimate.leftNote.split("\n").map((line, i) => (
+                    <>
+                      {i > 0 && <br />}
+                      {line}
+                    </>
+                  ))}
+                </p>
+              </div>
+              <div class="gp-est-note gp-est-right">
+                <p class="gp-est-note-text">
+                  {service.estimate.rightNote.split("\n").map((line, i) => (
+                    <>
+                      {i > 0 && <br />}
+                      {line}
+                    </>
+                  ))}
+                </p>
+                <span class="gp-est-sparkle gp-est-sparkle-r anim-zoom" aria-hidden="true">
+                  <i class="vt-icon">&#xe905;</i>
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="gp-est-media" id="gp-est-media">
+          <div
+            class="gp-est-bg"
+            id="gp-est-bg"
+            style={`background-image: url('${service.estimate.image}')`}
+            aria-hidden="true"
+          ></div>
+
+          <a href="/#quote" class="gp-flower-cta" aria-label="Ücretsiz Teklif Al">
+            <span class="gp-fc-layer gp-fc-outer" aria-hidden="true"></span>
+            <span class="gp-fc-layer gp-fc-mid" aria-hidden="true"></span>
+            <span class="gp-fc-layer gp-fc-inner" aria-hidden="true"></span>
+            <span class="gp-fc-content">
+              <span class="gp-fc-label">Ücretsiz<br />Teklif Al</span>
+              <i class="vt-icon gp-fc-arrow" aria-hidden="true">&#xe901;</i>
+            </span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. Newsletter Bar (783bab2) -->
+    <section class="gp-newsletter">
+      <div class="container">
+        <div class="gp-nl-bar">
+          <h3 class="gp-nl-title">
+            <span>{newsletter.titleStart}</span><img
+              src={brand.flowerSvg}
+              alt="o"
+              width="22"
+              height="22"
+              class="gp-nl-flower"
+            /><span>{newsletter.titleEnd}</span>
+          </h3>
+
+          <form class="gp-nl-form" id="gp-nl-form">
+            <input
+              type="email"
+              name="email"
+              placeholder={newsletter.placeholder}
+              aria-label="E-posta adresi"
+              required
+            />
+            <button type="submit" class="btn btn-lime">
+              {newsletter.buttonLabel}
+            </button>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <Footer />
+</Layout>
+
+<script>
+  // 1. Reveal observer
+  const revealSecs = document.querySelectorAll(".reveal-sec");
+  if (revealSecs.length) {
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+            io.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.01, rootMargin: "120px 0px 120px 0px" }
+    );
+    revealSecs.forEach((sec) => io.observe(sec));
+  }
+
+  // 2. Hero photo subtle scroll-scale (in-out-in)
+  const gpHeroWrap = document.getElementById("gp-hero-wrap");
+  const gpHeroPhoto = document.getElementById("gp-hero-photo");
+  if (gpHeroWrap && gpHeroPhoto) {
+    const updateHeroScale = () => {
+      if (window.innerWidth < 768) {
+        gpHeroPhoto.style.setProperty("--scale", "1");
+        return;
+      }
+      const rect = gpHeroWrap.getBoundingClientRect();
+      const vh = window.innerHeight;
+      const pct = ((vh - rect.top) / (vh + rect.height)) * 100;
+      let scale = 1;
+      if (pct < 20) scale = 1 + Math.min((20 - pct) / 20, 1) * 0.25;
+      else if (pct > 54) scale = 1 + Math.min((pct - 54) / 46, 1) * 0.25;
+      gpHeroPhoto.style.setProperty("--scale", scale.toFixed(5));
+    };
+    window.addEventListener("scroll", updateHeroScale, { passive: true });
+    window.addEventListener("resize", updateHeroScale, { passive: true });
+    updateHeroScale();
+  }
+
+  // 3. Interactive Tabs (What We Do)
+  const tabsRoot = document.getElementById("gp-tabs");
+  if (tabsRoot) {
+    const tabBtns = Array.from(tabsRoot.querySelectorAll<HTMLButtonElement>(".gp-tab-btn"));
+    const tabPanels = Array.from(tabsRoot.querySelectorAll<HTMLElement>(".gp-tab-panel"));
+    tabBtns.forEach((btn, idx) => {
+      btn.addEventListener("click", () => {
+        tabBtns.forEach((b, i) => {
+          const active = i === idx;
+          b.classList.toggle("is-active", active);
+          b.setAttribute("aria-selected", active ? "true" : "false");
+        });
+        tabPanels.forEach((p, i) => {
+          const active = i === idx;
+          p.classList.toggle("is-active", active);
+          if (active) p.removeAttribute("hidden");
+          else p.setAttribute("hidden", "");
+        });
+      });
+    });
+  }
+
+  // 4. Interactive FAQ Accordion (max 1 open, 400ms smooth transition)
+  const accRoot = document.getElementById("gp-accordion");
+  if (accRoot) {
+    const accItems = Array.from(accRoot.querySelectorAll<HTMLElement>(".gp-acc-item"));
+    accItems.forEach((item) => {
+      const trigger = item.querySelector<HTMLButtonElement>(".gp-acc-trigger");
+      if (!trigger) return;
+      trigger.addEventListener("click", () => {
+        const isOpen = item.classList.contains("is-open");
+        accItems.forEach((other) => {
+          other.classList.remove("is-open");
+          other.querySelector(".gp-acc-trigger")?.setAttribute("aria-expanded", "false");
+        });
+        if (!isOpen) {
+          item.classList.add("is-open");
+          trigger.setAttribute("aria-expanded", "true");
+        }
+      });
+    });
+  }
+
+  // 5. Estimate background parallax (130% height, speed 3)
+  const estMedia = document.getElementById("gp-est-media");
+  const estBg = document.getElementById("gp-est-bg");
+  if (estMedia && estBg) {
+    const updateEstParallax = () => {
+      const rect = estMedia.getBoundingClientRect();
+      const vh = window.innerHeight;
+      const pct = Math.min(Math.max((vh - rect.top) / (vh + rect.height), 0), 1);
+      const y = -20 - pct * 160;
+      estBg.style.setProperty("--est-y", `${y.toFixed(2)}px`);
+    };
+    window.addEventListener("scroll", updateEstParallax, { passive: true });
+    window.addEventListener("resize", updateEstParallax, { passive: true });
+    updateEstParallax();
+  }
+
+  // 6. Newsletter form
+  const nlForm = document.getElementById("gp-nl-form") as HTMLFormElement | null;
+  nlForm?.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const btn = nlForm.querySelector("button");
+    if (btn) btn.textContent = "Subscribed ✓";
+    nlForm.reset();
+  });
+</script>
+
+<style>
+  .gardering-page {
+    background-color: var(--color-surface-white);
+  }
+
+  /* Entrance animations */
+  .gp-enter {
+    opacity: 0;
+    transform: translateY(14px);
+    animation: gpFadeUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+  .gp-enter-1 { animation-delay: 0.04s; }
+  .gp-enter-2 { animation-delay: 0.1s; }
+  .gp-enter-3 { animation-delay: 0.16s; }
+  .gp-enter-4 { animation-delay: 0.22s; }
+
+  @keyframes gpFadeUp {
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  /* Scroll-reveal utility */
+  .anim-fade,
+  .anim-slide-up,
+  .anim-zoom {
+    opacity: 0;
+    transition:
+      opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .anim-slide-up { transform: translateY(22px); }
+  .anim-zoom { transform: scale(0.82); }
+
+  .reveal-sec.is-visible .anim-fade,
+  .reveal-sec.is-visible .anim-slide-up,
+  .reveal-sec.is-visible .anim-zoom {
+    opacity: 1;
+    transform: none;
+  }
+
+  .anim-d50 { transition-delay: 60ms; }
+  .anim-d100 { transition-delay: 120ms; }
+  .anim-d150 { transition-delay: 180ms; }
+
+  .gp-body-text {
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--color-ink-body);
+    margin: 0;
+  }
+
+  /* Shared lime flower bullet list */
+  .gp-flower-list {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .gp-flower-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .gp-flower-circle {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background-color: var(--color-accent-lime);
+    color: var(--color-brand-green);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-size: 13px;
+  }
+
+  .gp-flower-text {
+    font-size: 15px;
+    line-height: 1.45;
+    color: var(--color-ink-dark);
+    font-weight: 400;
+  }
+
+  .gp-corner-sparkle {
+    position: absolute;
+    top: 28px;
+    right: 28px;
+    font-size: 18px;
+    color: var(--color-ink-dark);
+    line-height: 1;
+  }
+
+  /* =========================================================================
+     1. SPLIT HERO
+     ========================================================================= */
+  .gp-hero {
+    padding-top: 4px;
+    padding-bottom: 84px;
+  }
+
+  .gp-hero-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    min-height: 500px;
+  }
+
+  .gp-hero-card {
+    position: relative;
+    background-color: var(--color-surface-cream);
+    border-radius: var(--radius-card);
+    padding: 64px 56px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .gp-hero-title {
+    font-size: 48px;
+    line-height: 1.1;
+    font-weight: 500;
+    color: var(--color-ink-dark);
+    margin: 12px 0 22px;
+    letter-spacing: -0.02em;
+  }
+
+  .gp-hero-desc {
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--color-ink-body);
+    max-width: 470px;
+    margin: 0 0 32px;
+  }
+
+  .gp-hero-cta {
+    display: flex;
+    align-items: center;
+  }
+
+  .gp-hero-photo-wrap {
+    position: relative;
+    border-radius: var(--radius-card);
+    overflow: hidden;
+    min-height: 500px;
+  }
+
+  .gp-hero-photo {
+    position: absolute;
+    inset: 0;
+    background-size: cover;
+    background-position: center;
+    transform: scale(var(--scale, 1));
+    transition: transform 1s cubic-bezier(0, 0.33, 0.07, 1.03);
+    will-change: transform;
+  }
+
+  /* =========================================================================
+     2. WHAT WE DO + INTERACTIVE TABS
+     ========================================================================= */
+  .gp-what {
+    padding-bottom: 92px;
+  }
+
+  .gp-what-top {
+    display: grid;
+    grid-template-columns: 1fr 1.05fr;
+    gap: 56px;
+    align-items: start;
+    margin-bottom: 56px;
+  }
+
+  .gp-what-title {
+    margin-top: 12px;
+  }
+
+  .gp-what-right {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding-top: 18px;
+  }
+
+  .gp-tabs-nav {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid var(--color-border-light);
+    margin-bottom: 36px;
+  }
+
+  .gp-tab-btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 16px 18px;
+    background-color: var(--color-surface-cream);
+    border: 1px solid rgba(16, 85, 31, 0.16);
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--color-ink-dark);
+    cursor: pointer;
+    transition:
+      background-color 0.25s ease,
+      color 0.25s ease,
+      border-color 0.25s ease,
+      transform 0.25s ease,
+      box-shadow 0.25s ease;
+    white-space: nowrap;
+  }
+
+  .gp-tab-btn:hover {
+    background-color: var(--color-accent-lime);
+    border-color: var(--color-accent-lime);
+    color: var(--color-ink-dark);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(12, 47, 37, 0.08);
+  }
+
+  .gp-tab-btn:hover .gp-tab-flower {
+    color: var(--color-brand-green);
+    transform: rotate(30deg);
+  }
+
+  .gp-tab-btn.is-active {
+    background-color: var(--color-brand-green);
+    border-color: var(--color-brand-green);
+    color: var(--color-surface-white);
+    box-shadow: 0 10px 24px rgba(16, 85, 31, 0.18);
+  }
+
+  .gp-tab-btn.is-active:hover {
+    background-color: var(--color-brand-green);
+    border-color: var(--color-brand-green);
+    color: var(--color-surface-white);
+    transform: none;
+  }
+
+  .gp-tab-btn.is-active .gp-tab-flower {
+    color: var(--color-accent-lime);
+    transform: rotate(45deg);
+  }
+
+  .gp-tab-flower {
+    color: var(--color-brand-green);
+    font-size: 16px;
+    line-height: 1;
+    display: inline-flex;
+    transition: transform 0.35s ease, color 0.25s ease;
+  }
+
+  .gp-tab-panel {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 56px;
+    align-items: start;
+    animation: gpTabFade 0.35s ease;
+  }
+
+  .gp-tab-panel[hidden] {
+    display: none;
+  }
+
+  @keyframes gpTabFade {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .gp-tab-mobile-heading {
+    display: none;
+  }
+
+  .gp-tab-desc {
+    max-width: 480px;
+    margin-bottom: 28px;
+  }
+
+  .gp-tab-right {
+    padding-left: 16px;
+  }
+
+  /* =========================================================================
+     3. MORE GARDENING SERVICES WE OFFER (DARK GREEN FLOWER CROWN)
+     ========================================================================= */
+  .gp-more {
+    padding-bottom: 92px;
+  }
+
+  .gp-more-box {
+    position: relative;
+    background-color: var(--color-brand-green);
+    color: var(--color-surface-white);
+    border-radius: 0 0 var(--radius-card) var(--radius-card);
+    padding: 168px 64px 80px;
+  }
+
+  .gp-more-sparkle {
+    position: absolute;
+    top: 152px;
+    font-size: 18px;
+    color: var(--color-accent-lime);
+    line-height: 1;
+  }
+
+  .gp-more-sparkle-l { left: 32px; }
+  .gp-more-sparkle-r { right: 32px; }
+
+  .gp-more-inner {
+    max-width: 1160px;
+    margin: 0 auto;
+    text-align: center;
+  }
+
+  .gp-more-eyebrow {
+    color: rgba(255, 255, 255, 0.85);
+  }
+
+  .gp-more-title {
+    color: var(--color-surface-white);
+    margin: 14px auto 18px;
+    max-width: 780px;
+  }
+
+  .gp-more-sub {
+    font-size: 15px;
+    color: rgba(255, 255, 255, 0.88);
+    margin: 0 auto 56px;
+  }
+
+  .gp-more-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 32px;
+    text-align: left;
+  }
+
+  .gp-more-badge {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background-color: var(--color-accent-lime);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 18px;
+  }
+
+  .gp-more-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background-color: var(--color-brand-green);
+  }
+
+  .gp-more-item-title {
+    font-size: 20px;
+    line-height: 1.25;
+    font-weight: 500;
+    color: var(--color-surface-white);
+    margin: 0 0 12px;
+  }
+
+  .gp-more-item-desc {
+    font-size: 14px;
+    line-height: 1.6;
+    color: rgba(255, 255, 255, 0.82);
+    margin: 0;
+  }
+
+  /* =========================================================================
+     4. WHY CHOOSE US — EXPERIENCE THE DIFFERENCE
+     ========================================================================= */
+  .gp-why {
+    padding-bottom: 92px;
+  }
+
+  .gp-why-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    min-height: 550px;
+  }
+
+  .gp-why-card {
+    position: relative;
+    background-color: var(--color-surface-cream);
+    border-radius: var(--radius-card);
+    padding: 64px 56px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .gp-why-title {
+    margin: 12px 0 18px;
+  }
+
+  .gp-why-desc {
+    max-width: 460px;
+    margin-bottom: 32px;
+  }
+
+  .gp-why-photo {
+    border-radius: var(--radius-card);
+    background-size: cover;
+    background-position: center;
+    min-height: 550px;
+  }
+
+  /* =========================================================================
+     5. FAQ ACCORDION + WHAT OUR CLIENTS SAY CARD
+     ========================================================================= */
+  .gp-faq {
+    padding-bottom: 96px;
+  }
+
+  .gp-faq-grid {
+    display: grid;
+    grid-template-columns: 1.2fr 0.8fr;
+    gap: 56px;
+    align-items: stretch;
+  }
+
+  .gp-faq-title {
+    margin: 12px 0 36px;
+  }
+
+  .gp-accordion {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .gp-acc-item {
+    border: 1px solid var(--color-border-light);
+    border-radius: 8px;
+    background-color: var(--color-surface-white);
+    transition: border-color 0.25s ease, background-color 0.25s ease;
+  }
+
+  .gp-acc-item.is-open {
+    border-color: var(--color-brand-green);
+    background-color: var(--color-surface-cream);
+  }
+
+  .gp-acc-trigger {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 20px 24px;
+    background: transparent;
+    border: 0;
+    text-align: left;
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--color-ink-dark);
+    cursor: pointer;
+  }
+
+  .gp-acc-icon {
+    position: relative;
+    width: 20px;
+    height: 20px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--color-ink-dark);
+    font-size: 14px;
+    flex-shrink: 0;
+  }
+
+  .gp-acc-minus {
+    display: none;
+  }
+
+  .gp-acc-item.is-open .gp-acc-plus {
+    display: none;
+  }
+
+  .gp-acc-item.is-open .gp-acc-minus {
+    display: inline-block;
+  }
+
+  .gp-acc-body {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .gp-acc-item.is-open .gp-acc-body {
+    grid-template-rows: 1fr;
+  }
+
+  .gp-acc-body-inner {
+    overflow: hidden;
+  }
+
+  .gp-acc-body-inner p {
+    padding: 0 24px 22px;
+    margin: 0;
+    font-size: 14.5px;
+    line-height: 1.65;
+    color: var(--color-ink-body);
+  }
+
+  /* Right Arched Reviews Card */
+  .gp-reviews-card {
+    position: relative;
+    background-color: var(--color-surface-cream);
+    border-radius: 0 0 var(--radius-card) var(--radius-card);
+    padding: 58px 0 0;
+    text-align: center;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+
+  .gp-reviews-sparkle {
+    position: absolute;
+    top: 26px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 16px;
+    color: var(--color-ink-dark);
+    line-height: 1;
+  }
+
+  .gp-reviews-top {
+    padding: 0 32px 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .gp-reviews-pot {
+    width: 68px;
+    height: auto;
+    margin-bottom: 14px;
+  }
+
+  .gp-reviews-eyebrow {
+    color: var(--color-ink-dark);
+    font-size: 11px;
+    margin-bottom: 6px;
+  }
+
+  .gp-reviews-title {
+    font-size: 24px;
+    line-height: 1.2;
+    font-weight: 500;
+    color: var(--color-ink-dark);
+    margin: 0 0 18px;
+  }
+
+  .gp-rating-row {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .gp-rating-flower {
+    position: relative;
+    width: 54px;
+    height: 54px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .gp-rating-flower-svg {
+    width: 54px;
+    height: 54px;
+    animation: gpSlowSpin 28s linear infinite;
+  }
+
+  @keyframes gpSlowSpin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+
+  .gp-rating-score {
+    position: absolute;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--color-ink-dark);
+  }
+
+  .gp-rating-label {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--color-ink-dark);
+  }
+
+  .gp-reviews-media {
+    position: relative;
+    width: 100%;
+    min-height: 320px;
+    flex: 1;
+    margin-top: 8px;
+  }
+
+  .gp-reviews-photo {
+    width: 100%;
+    height: 100%;
+    background-size: cover;
+    background-position: center top;
+    -webkit-mask-image: url("/images/services-image-mask-1-cac193bafd.svg");
+    mask-image: url("/images/services-image-mask-1-cac193bafd.svg");
+    -webkit-mask-size: cover;
+    mask-size: cover;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    -webkit-mask-position: center top;
+    mask-position: center top;
+  }
+
+  .gp-reviews-cta {
+    position: absolute;
+    left: 50%;
+    bottom: 24px;
+    transform: translateX(-50%);
+    background-color: var(--color-surface-white);
+    color: var(--color-ink-dark);
+    white-space: nowrap;
+    box-shadow: 0 8px 24px rgba(12, 47, 37, 0.14);
+  }
+
+  .gp-reviews-cta:hover {
+    background-color: var(--color-brand-green);
+    color: var(--color-surface-white);
+  }
+
+  /* =========================================================================
+     6. GET AN ESTIMATE + 3-LAYER FLOWER CTA
+     ========================================================================= */
+  /* 5.5. Technical Guide — Minimalist 2-Column Editorial Layout */
+  .gp-guide {
+    padding: 20px 0 0;
+    margin-bottom: 112px;
+    border-top: 1px solid rgba(28, 54, 39, 0.1);
+  }
+
+  .gp-guide-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+    gap: 28px 64px;
+    align-items: start;
+    padding-top: 56px;
+  }
+
+  .gp-guide-left,
+  .gp-guide-right,
+  .gp-expert-note,
+  .gp-areas-line {
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: break-word;
+  }
+
+  .gp-guide-title {
+    margin: 12px 0 20px;
+    font-size: clamp(28px, 3vw, 38px);
+    line-height: 1.15;
+  }
+
+  .gp-guide-lead {
+    font-size: 17px;
+    line-height: 1.65;
+    font-weight: 500;
+    color: var(--color-brand-green, #1c3627);
+    margin: 0 0 18px;
+  }
+
+  .gp-guide-prose {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin-bottom: 0;
+  }
+
+  .gp-expert-note {
+    margin: 0;
+    padding-top: 22px;
+    border-top: 1px solid rgba(28, 54, 39, 0.14);
+  }
+
+  .gp-expert-note p {
+    margin: 0 0 10px;
+    font-size: 15px;
+    line-height: 1.65;
+    font-style: normal;
+    color: #2b3b31;
+  }
+
+  .gp-expert-note footer {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    color: var(--color-brand-green, #1c3627);
+  }
+
+  .gp-guide-right {
+    padding-top: 8px;
+  }
+
+  .gp-guide-subhead {
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--color-brand-green, #1c3627);
+    margin: 0 0 20px;
+  }
+
+  .gp-table-scroll {
+    width: 100%;
+    overflow-x: auto;
+    margin-bottom: 0;
+  }
+
+  .gp-tech-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    font-size: 14.5px;
+    line-height: 1.55;
+  }
+
+  .gp-tech-table thead th {
+    font-size: 11.5px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #5b6a60;
+    padding: 0 14px 14px 0;
+    border-bottom: 1.5px solid rgba(28, 54, 39, 0.22);
+    white-space: nowrap;
+  }
+
+  .gp-tech-table tbody th,
+  .gp-tech-table tbody td {
+    padding: 16px 14px 16px 0;
+    border-bottom: 1px solid rgba(28, 54, 39, 0.1);
+    color: #39483e;
+    vertical-align: top;
+  }
+
+  .gp-tech-table tbody tr:last-child th,
+  .gp-tech-table tbody tr:last-child td {
+    border-bottom: 0;
+    padding-bottom: 0;
+  }
+
+  .gp-tech-table tbody th {
+    font-weight: 600;
+    color: var(--color-brand-green, #1c3627);
+    min-width: 150px;
+  }
+
+  .gp-areas-line {
+    font-size: 13.5px;
+    line-height: 1.7;
+    color: #55655b;
+    padding-top: 22px;
+    border-top: 1px solid rgba(28, 54, 39, 0.14);
+  }
+
+  .gp-areas-label {
+    font-weight: 600;
+    color: var(--color-brand-green, #1c3627);
+  }
+
+  @media (max-width: 1024px) {
+    .gp-guide-grid {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 28px;
+      padding-top: 40px;
+    }
+    .gp-guide {
+      margin-bottom: 72px;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .gp-guide-title {
+      font-size: 26px;
+    }
+    .gp-guide-lead {
+      font-size: 15.5px;
+    }
+    .gp-table-scroll {
+      overflow-x: visible;
+    }
+    .gp-tech-table,
+    .gp-tech-table tbody,
+    .gp-tech-table tr,
+    .gp-tech-table tbody th,
+    .gp-tech-table tbody td {
+      display: block;
+      width: 100%;
+      min-width: 0;
+    }
+    .gp-tech-table thead {
+      display: none;
+    }
+    .gp-tech-table tbody tr {
+      background-color: var(--color-surface-cream, #f6f7f1);
+      border-radius: 16px;
+      padding: 16px 18px;
+      margin-bottom: 12px;
+    }
+    .gp-tech-table tbody tr:last-child {
+      margin-bottom: 0;
+    }
+    .gp-tech-table tbody th {
+      font-size: 15.5px;
+      padding: 0 0 10px;
+      margin-bottom: 10px;
+      border-bottom: 1px solid rgba(28, 54, 39, 0.12);
+    }
+    .gp-tech-table tbody tr:last-child th {
+      border-bottom: 1px solid rgba(28, 54, 39, 0.12);
+      padding-bottom: 10px;
+    }
+    .gp-tech-table tbody td {
+      padding: 5px 0;
+      border-bottom: 0;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+    .gp-tech-table tbody td::before {
+      content: attr(data-label);
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #5b6a60;
+      margin-bottom: 2px;
+    }
+  }
+
+  .gp-estimate {
+    padding-bottom: 52px;
+  }
+
+  .gp-est-top {
+    background-color: var(--color-surface-cream);
+    border-radius: var(--radius-card) var(--radius-card) 0 0;
+    padding: 72px 48px 56px;
+  }
+
+  .gp-est-inner {
+    max-width: 1180px;
+    margin: 0 auto;
+  }
+
+  .gp-est-head {
+    text-align: center;
+    margin-bottom: 44px;
+  }
+
+  .gp-est-title {
+    margin-top: 12px;
+  }
+
+  .gp-est-notes {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    border-top: 1px solid rgba(12, 47, 37, 0.08);
+    padding-top: 28px;
+  }
+
+  .gp-est-note {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding-inline: 16px;
+  }
+
+  .gp-est-left {
+    border-right: 1px solid rgba(12, 47, 37, 0.1);
+    justify-content: flex-start;
+  }
+
+  .gp-est-right {
+    justify-content: flex-end;
+    text-align: right;
+  }
+
+  .gp-est-note-text {
+    font-size: 15px;
+    line-height: 1.45;
+    font-weight: 500;
+    color: var(--color-ink-dark);
+    margin: 0;
+  }
+
+  .gp-est-sparkle {
+    font-size: 16px;
+    color: var(--color-accent-lime);
+    flex-shrink: 0;
+  }
+
+  .gp-est-media {
+    position: relative;
+    height: 540px;
+    border-radius: var(--radius-card);
+    overflow: hidden;
+    margin-top: -12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .gp-est-bg {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: -10%;
+    height: 130%;
+    background-size: cover;
+    background-position: center;
+    transform: translate3d(0, var(--est-y, -40px), 0);
+    transition: transform 1s cubic-bezier(0, 0.33, 0.07, 1.03);
+    will-change: transform;
+  }
+
+  /* 3-Layer Concentric Flower CTA */
+  .gp-flower-cta {
+    position: relative;
+    z-index: 2;
+    width: 280px;
+    height: 280px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+  }
+
+  .gp-fc-layer {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) rotate(0deg);
+    -webkit-mask-image: url("/images/flower-c338ccbc73.svg");
+    mask-image: url("/images/flower-c338ccbc73.svg");
+    -webkit-mask-size: contain;
+    mask-size: contain;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    -webkit-mask-position: center;
+    mask-position: center;
+    transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .gp-fc-outer {
+    width: 280px;
+    height: 280px;
+    background-color: var(--color-brand-green);
+  }
+
+  .gp-fc-mid {
+    width: 240px;
+    height: 240px;
+    background-color: var(--color-accent-lime);
+  }
+
+  .gp-fc-inner {
+    width: 206px;
+    height: 206px;
+    background-color: var(--color-surface-cream);
+  }
+
+  .gp-flower-cta:hover .gp-fc-outer {
+    transform: translate(-50%, -50%) rotate(30deg) scale(1.03);
+  }
+
+  .gp-flower-cta:hover .gp-fc-mid {
+    transform: translate(-50%, -50%) rotate(-24deg) scale(1.02);
+  }
+
+  .gp-flower-cta:hover .gp-fc-inner {
+    transform: translate(-50%, -50%) rotate(15deg);
+  }
+
+  .gp-fc-content {
+    position: relative;
+    z-index: 3;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    text-align: center;
+    color: var(--color-ink-dark);
+  }
+
+  .gp-fc-label {
+    font-size: 16px;
+    line-height: 1.25;
+    font-weight: 500;
+  }
+
+  .gp-fc-arrow {
+    font-size: 15px;
+    transition: transform 0.35s ease;
+  }
+
+  .gp-flower-cta:hover .gp-fc-arrow {
+    transform: translateY(4px);
+  }
+
+  /* =========================================================================
+     7. NEWSLETTER BAR
+     ========================================================================= */
+  .gp-newsletter {
+    padding: 20px 0 44px;
+  }
+
+  .gp-nl-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 32px;
+    flex-wrap: wrap;
+  }
+
+  .gp-nl-title {
+    display: inline-flex;
+    align-items: center;
+    font-size: var(--text-h3);
+    font-weight: 500;
+    line-height: 1.2;
+    color: var(--color-ink-dark);
+    margin: 0;
+  }
+
+  .gp-nl-flower {
+    display: inline-block;
+    width: 22px;
+    height: 22px;
+    margin-inline: 1px;
+    transform: translateY(1px);
+  }
+
+  .gp-nl-form {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex: 1;
+    max-width: 520px;
+  }
+
+  .gp-nl-form input {
+    flex: 1;
+    min-width: 0;
+    padding: 15px 16px;
+    border: 1px solid var(--color-border-light);
+    border-radius: var(--radius-btn);
+    font-size: 14px;
+    background-color: var(--color-surface-white);
+    outline: none;
+  }
+
+  .gp-nl-form input:focus {
+    border-color: var(--color-brand-green);
+  }
+
+  /* =========================================================================
+     RESPONSIVE
+     ========================================================================= */
+  @media (max-width: 1024px) {
+    .gp-hero-grid,
+    .gp-what-top,
+    .gp-tab-panel,
+    .gp-why-grid,
+    .gp-faq-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .gp-hero-photo-wrap,
+    .gp-why-photo {
+      min-height: 360px;
+    }
+
+    .gp-more-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .gp-tabs-nav {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      overflow: visible;
+    }
+
+    .gp-tab-btn {
+      width: 100%;
+      min-width: 0;
+      white-space: normal;
+      text-align: left;
+      justify-content: flex-start;
+      padding: 14px 14px;
+      font-size: 13.5px;
+      line-height: 1.3;
+    }
+
+    .gp-tab-right {
+      padding-left: 0;
+    }
+
+    .gp-reviews-card {
+      max-width: 460px;
+      margin: 0 auto;
+      width: 100%;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .gp-hero,
+    .gp-what,
+    .gp-more,
+    .gp-why,
+    .gp-faq {
+      padding-bottom: 40px;
+    }
+
+    .gp-hero-card,
+    .gp-why-card {
+      padding: 32px 20px;
+    }
+
+    /* Hybrid Mobile Alignment: Headings & CTAs Centered, Prose & Lists Left-Aligned */
+    .gp-hero-card .eyebrow,
+    .gp-hero-title,
+    .gp-hero-cta,
+    .gp-what-left,
+    .gp-why-card .eyebrow,
+    .gp-why-title,
+    .gp-faq-left > .eyebrow,
+    .gp-faq-title,
+    .gp-guide-left > .eyebrow,
+    .gp-guide-title,
+    .gp-guide-subhead {
+      text-align: center;
+      display: block;
+    }
+
+    .gp-hero-cta {
+      display: flex;
+      justify-content: center;
+    }
+
+    .gp-hero-title {
+      font-size: 32px;
+      line-height: 1.15;
+      margin: 8px 0 14px;
+    }
+
+    .gp-hero-desc {
+      text-align: left;
+      margin-bottom: 20px;
+    }
+
+    .gp-what-top {
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .gp-what-title {
+      margin-top: 8px;
+      font-size: 28px;
+      line-height: 1.18;
+    }
+
+    /* Mobile: Replace tabs with directly visible stacked cards */
+    .gp-tabs-nav {
+      display: none;
+    }
+
+    .gp-tabs-panels {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding: 0;
+      background: transparent;
+      border: 0;
+    }
+
+    .gp-tab-panel,
+    .gp-tab-panel[hidden] {
+      display: flex !important;
+      flex-direction: column;
+      gap: 14px;
+      background-color: var(--color-surface-cream, #f6f7f1);
+      border-radius: 20px;
+      padding: 22px 18px;
+      text-align: left;
+    }
+
+    .gp-tab-mobile-heading {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 18px;
+      font-weight: 600;
+      line-height: 1.25;
+      color: var(--color-brand-green, #1c3627);
+      margin: 0 0 10px;
+    }
+
+    .gp-tab-desc {
+      margin-bottom: 0;
+    }
+
+    .gp-tab-panel:not(:last-child) .gp-tab-left .btn {
+      display: none;
+    }
+
+    .gp-tab-panel:last-child .gp-tab-left .btn {
+      margin-top: 16px;
+      width: 100%;
+      justify-content: center;
+    }
+
+    .gp-tab-right {
+      gap: 10px;
+    }
+
+    .gp-more-box {
+      padding: 120px 20px 38px;
+    }
+
+    .gp-more-title {
+      font-size: 28px;
+      margin: 8px 0 12px;
+    }
+
+    .gp-more-sub {
+      margin-bottom: 24px;
+    }
+
+    .gp-why-title {
+      font-size: 28px;
+      margin: 8px 0 12px;
+    }
+
+    .gp-why-desc {
+      margin-bottom: 18px;
+    }
+
+    .gp-faq-title {
+      font-size: 28px;
+      margin: 8px 0 20px;
+    }
+
+    .gp-acc-trigger {
+      padding: 16px 16px;
+      font-size: 15px;
+    }
+
+    .gp-guide {
+      margin-bottom: 44px;
+    }
+
+    .gp-guide-grid {
+      padding-top: 28px;
+      gap: 20px;
+    }
+
+    .gp-guide-title {
+      font-size: 26px;
+      margin: 8px 0 12px;
+    }
+
+    .gp-guide-lead {
+      margin-bottom: 12px;
+    }
+
+    .gp-guide-subhead {
+      margin-bottom: 14px;
+    }
+
+    .gp-expert-note,
+    .gp-areas-line {
+      padding-top: 16px;
+    }
+
+    .gp-est-top {
+      padding-top: 36px;
+    }
+
+    .gp-est-title {
+      font-size: 28px;
+      margin-top: 8px;
+    }
+
+    .gp-more-sparkle {
+      top: 142px;
+    }
+
+    .gp-more-grid {
+      grid-template-columns: 1fr;
+      gap: 28px;
+    }
+
+    .gp-est-top {
+      padding: 48px 20px 36px;
+    }
+
+    .gp-est-notes {
+      grid-template-columns: 1fr;
+      gap: 18px;
+    }
+
+    .gp-est-left {
+      border-right: 0;
+    }
+
+    .gp-est-right {
+      justify-content: flex-start;
+      text-align: left;
+    }
+
+    .gp-est-media {
+      height: 420px;
+    }
+
+    .gp-flower-cta {
+      width: 220px;
+      height: 220px;
+    }
+
+    .gp-fc-outer { width: 220px; height: 220px; }
+    .gp-fc-mid { width: 188px; height: 188px; }
+    .gp-fc-inner { width: 162px; height: 162px; }
+
+    .gp-nl-form {
+      width: 100%;
+      max-width: 100%;
+    }
+  }
+</style>

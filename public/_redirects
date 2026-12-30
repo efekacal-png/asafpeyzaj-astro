@@ -1,0 +1,36 @@
+# ASAF Peyzaj ve Tasarım — 1-Hop 301 Redirects (Cloudflare Pages / Netlify)
+# Old WordPress URLs -> New Canonical Astro URLs (Zero SEO Equity Loss)
+
+/asaf-peyzaj-kurumsal /about-us 301
+/asaf-peyzaj-kurumsal/ /about-us 301
+/iletisim /contact-us 301
+/iletisim/ /contact-us 301
+/peyzaj-blog /blog 301
+/peyzaj-blog/ /blog 301
+/category/blog /blog 301
+/category/blog/ /blog 301
+/bitkiler /bitki-katalogu 301
+/bitkiler/ /bitki-katalogu 301
+
+# Old Service Pages -> New 8 Service Pages
+/3d-modelleme /services/peyzaj-tasarimi-ve-uygulama 301
+/3d-modelleme/ /services/peyzaj-tasarimi-ve-uygulama 301
+/bitkilendirme /services/bitkilendirme-ve-anit-agac 301
+/bitkilendirme/ /services/bitkilendirme-ve-anit-agac 301
+/cim-ekimi-ve-rulo-cim-uygulama /services/rulo-cim-uygulamasi 301
+/cim-ekimi-ve-rulo-cim-uygulama/ /services/rulo-cim-uygulamasi 301
+/sert-zemin-uygulamalari /services/yuruyus-yollari-ve-sert-zemin 301
+/sert-zemin-uygulamalari/ /services/yuruyus-yollari-ve-sert-zemin 301
+/otomatik-sulama-ve-drenaj /services/otomatik-sulama-sistemleri 301
+/otomatik-sulama-ve-drenaj/ /services/otomatik-sulama-sistemleri 301
+
+# Old Blog Posts -> Relevant New Guides/Services
+/golbasinda-cim-ekimi-ile-yesil-manzaralar /blog/rulo-cim-mi-tohumlama-cim-mi-ankara-iklimi 301
+/golbasinda-cim-ekimi-ile-yesil-manzaralar/ /blog/rulo-cim-mi-tohumlama-cim-mi-ankara-iklimi 301
+/dogayla-ic-ice-bir-bahce-cankayada-peyzaj /services/peyzaj-tasarimi-ve-uygulama 301
+/dogayla-ic-ice-bir-bahce-cankayada-peyzaj/ /services/peyzaj-tasarimi-ve-uygulama 301
+
+# Internal Legacy Slug Redirects
+/gallery /projeler 301
+/gallery/ /projeler 301
+/gallery/:slug /projeler/:slug 301

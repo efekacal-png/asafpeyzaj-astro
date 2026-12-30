@@ -1,0 +1,1228 @@
+---
+import Layout from "../layouts/Layout.astro";
+import Header from "./Header.astro";
+import Footer from "./Footer.astro";
+import { siteData } from "../data/site";
+
+const { projectDetail, brand, newsletter } = siteData;
+
+const slides = projectDetail.heroSlides;
+// Build 2 full cycles for seamless infinite belt glide
+const trackSlides = [...slides, ...slides];
+const heroLightboxSlides = slides.map((s) => ({ src: s.image, alt: s.alt }));
+---
+
+<Layout title={projectDetail.seoTitle} description={projectDetail.seoDescription}>
+  <Header />
+
+  <main id="top" class="project-detail-page">
+    <!-- 1. Centered Project Header (7396c8db) -->
+    <section class="pd-hero">
+      <div class="container pd-hero-inner">
+        <a href={projectDetail.category.href} class="eyebrow pd-category pd-enter pd-enter-1">
+          {projectDetail.category.label}
+        </a>
+        <h1 class="pd-title pd-enter pd-enter-2">{projectDetail.title}</h1>
+      </div>
+    </section>
+
+    <!-- 2. Full-Bleed Peeking Center Carousel (a60d1e8 / 3f7a5d5) -->
+    <section class="pd-carousel-sec" aria-label="Project photo showcase">
+      <div class="pd-carousel-wrap" id="pd-carousel-wrap">
+        <button
+          type="button"
+          class="pd-arrow pd-arrow-prev"
+          id="pd-prev"
+          aria-label="Previous slide"
+        >
+          <i class="vt-icon">&#xe902;</i>
+        </button>
+
+        <div class="pd-carousel-viewport" id="pd-viewport">
+          <div
+            class="pd-carousel-track"
+            id="pd-track"
+            data-real-count={slides.length}
+          >
+            {trackSlides.map((slide, idx) => (
+              <button
+                type="button"
+                class="pd-slide"
+                data-hero-lb-open={idx % slides.length}
+                aria-label={`Open full view: ${slide.alt}`}
+                tabindex={idx >= slides.length ? -1 : undefined}
+              >
+                <img
+                  src={slide.image}
+                  alt={idx >= slides.length ? "" : slide.alt}
+                  width="624"
+                  height="465"
+                  loading="eager"
+                />
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <button
+          type="button"
+          class="pd-arrow pd-arrow-next"
+          id="pd-next"
+          aria-label="Next slide"
+        >
+          <i class="vt-icon">&#xe903;</i>
+        </button>
+      </div>
+    </section>
+
+    <!-- 3. Divider + 4-Column Project Metadata Strip (ba6da38 + b92a2f6) -->
+    <section class="pd-meta-sec reveal-sec">
+      <div class="container">
+        <div class="pd-divider" aria-hidden="true"></div>
+        <div class="pd-meta-row">
+          {projectDetail.meta.map((item, idx) => (
+            <div class={`pd-meta-item anim-slide-up anim-d${idx * 50}`}>
+              <span class="pd-meta-icon" aria-hidden="true">
+                <i class="vt-icon">{item.iconGlyph}</i>
+              </span>
+              <div class="pd-meta-text">
+                <span class="pd-meta-label">{item.label}</span>
+                <span class="pd-meta-value">{item.value}</span>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. 3-Column Purpose / Center Botanical Card + 3-Layer Flower CTA / Challenge (ff4da98) -->
+    <section class="pd-story-sec reveal-sec">
+      <div class="container">
+        <div class="pd-story-grid">
+          <!-- Left: The Purpose -->
+          <div class="pd-story-card">
+            <span class="pd-card-sparkle anim-zoom" aria-hidden="true">
+              <i class="vt-icon">&#xe905;</i>
+            </span>
+            <h3 class="pd-story-title anim-fade anim-d50">{projectDetail.story.purposeTitle}</h3>
+            <p class="pd-story-body anim-fade anim-d100">{projectDetail.story.purposeText}</p>
+          </div>
+
+          <!-- Center: Botanical Photo + 3-Layer Flower CTA -->
+          <div
+            class="pd-story-center"
+            style={`background-image: url('${projectDetail.story.centerImage}')`}
+          >
+            <a href={projectDetail.story.cta.href} class="pd-flower-cta" aria-label="Request a Quote">
+              <span class="pd-fc-layer pd-fc-outer" aria-hidden="true"></span>
+              <span class="pd-fc-layer pd-fc-mid" aria-hidden="true"></span>
+              <span class="pd-fc-layer pd-fc-inner" aria-hidden="true"></span>
+              <span class="pd-fc-content">
+                <span class="pd-fc-label">
+                  {projectDetail.story.cta.label.split("\n").map((line, i) => (
+                    <>
+                      {i > 0 && <br />}
+                      {line}
+                    </>
+                  ))}
+                </span>
+                <i class="vt-icon pd-fc-arrow" aria-hidden="true">&#xe901;</i>
+              </span>
+            </a>
+          </div>
+
+          <!-- Right: The Challenge -->
+          <div class="pd-story-card">
+            <span class="pd-card-sparkle anim-zoom" aria-hidden="true">
+              <i class="vt-icon">&#xe905;</i>
+            </span>
+            <h3 class="pd-story-title anim-fade anim-d50">{projectDetail.story.challengeTitle}</h3>
+            <p class="pd-story-body anim-fade anim-d100">{projectDetail.story.challengeText}</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. What We Do — 4-Column Practical Solutions (55a2504) -->
+    <section class="pd-solutions-sec reveal-sec">
+      <div class="container">
+        <div class="pd-sol-head">
+          <span class="eyebrow anim-fade">{projectDetail.solutions.eyebrow}</span>
+          <h3 class="pd-sol-title anim-fade anim-d50">{projectDetail.solutions.title}</h3>
+        </div>
+
+        <div class="pd-sol-grid">
+          {projectDetail.solutions.items.map((item, idx) => (
+            <div class={`pd-sol-item anim-slide-up anim-d${idx * 50}`}>
+              <div class="pd-sol-item-head">
+                <span class="pd-sol-flower" aria-hidden="true">
+                  <i class="vt-icon">&#xe907;</i>
+                </span>
+                <h4 class="pd-sol-item-title">{item.title}</h4>
+              </div>
+              <p class="pd-sol-item-desc">{item.description}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. 2x2 Project Gallery Grid + Lightbox (d701f08) -->
+    <section class="pd-gallery-sec reveal-sec">
+      <div class="container">
+        <h4 class="pd-gallery-title anim-fade">{projectDetail.gallery.title}</h4>
+        <div class="pd-gallery-grid anim-fade anim-d50">
+          {projectDetail.gallery.images.map((img, idx) => (
+            <button
+              type="button"
+              class="pd-gal-item"
+              data-pd-lb-open={idx}
+              aria-label={`Open gallery image ${idx + 1}: ${img.alt}`}
+            >
+              <img
+                src={img.src}
+                alt={img.alt}
+                width="630"
+                height="420"
+                loading="lazy"
+                decoding="async"
+              />
+              <span class="pd-gal-overlay" aria-hidden="true"></span>
+            </button>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. Newsletter Bar (3e23a53b / 487568a) -->
+    <section class="pd-newsletter">
+      <div class="container">
+        <div class="pd-nl-bar">
+          <h3 class="pd-nl-title">
+            <span>{newsletter.titleStart}</span><img
+              src={brand.flowerSvg}
+              alt="o"
+              width="22"
+              height="22"
+              class="pd-nl-flower"
+            /><span>{newsletter.titleEnd}</span>
+          </h3>
+
+          <form class="pd-nl-form" id="pd-nl-form">
+            <input
+              type="email"
+              name="email"
+              placeholder={newsletter.placeholder}
+              aria-label="Email address"
+              required
+            />
+            <button type="submit" class="btn btn-lime">
+              {newsletter.buttonLabel}
+            </button>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Gallery Lightbox Modal -->
+  <div class="pd-lightbox" id="pd-lightbox" hidden role="dialog" aria-modal="true" aria-label="Gallery image viewer">
+    <div class="pd-lb-backdrop" data-pd-lb-close></div>
+    <div class="pd-lb-dialog">
+      <button type="button" class="pd-lb-close" data-pd-lb-close aria-label="Close lightbox">
+        <span aria-hidden="true">&times;</span>
+      </button>
+      <button type="button" class="pd-lb-nav pd-lb-prev" id="pd-lb-prev" aria-label="Previous image">
+        <i class="vt-icon">&#xe902;</i>
+      </button>
+      <figure class="pd-lb-figure">
+        <img id="pd-lb-img" src="" alt="" />
+        <span class="pd-lb-counter" id="pd-lb-counter" aria-live="polite">1 / 5</span>
+      </figure>
+      <button type="button" class="pd-lb-nav pd-lb-next" id="pd-lb-next" aria-label="Next image">
+        <i class="vt-icon">&#xe903;</i>
+      </button>
+    </div>
+  </div>
+
+  <Footer />
+</Layout>
+
+<script define:vars={{ heroSlides: heroLightboxSlides, galleryImages: projectDetail.gallery.images }}>
+  // 1. Scroll-reveal observer
+  const revealSecs = document.querySelectorAll(".reveal-sec");
+  if (revealSecs.length) {
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+            io.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.01, rootMargin: "120px 0px 120px 0px" }
+    );
+    revealSecs.forEach((sec) => io.observe(sec));
+  }
+
+  // 2. Continuous Calm Infinite Belt Carousel (slow smooth glide + hover pause + arrow impulse)
+  const wrap = document.getElementById("pd-carousel-wrap");
+  const viewport = document.getElementById("pd-viewport");
+  const track = document.getElementById("pd-track");
+  const prevBtn = document.getElementById("pd-prev");
+  const nextBtn = document.getElementById("pd-next");
+
+  let pauseCarousel = () => {};
+  let resumeCarousel = () => {};
+
+  if (wrap && viewport && track) {
+    const realCount = Number(track.getAttribute("data-real-count") || "5");
+    const cards = Array.from(track.children);
+
+    let cycleWidth = 0;
+    let slideStep = 644;
+    let offset = 0;
+    let initialized = false;
+    const baseSpeed = 0.42;
+    let speed = baseSpeed;
+    let targetSpeed = baseSpeed;
+    let impulse = 0;
+
+    const measure = () => {
+      if (cards.length > realCount) {
+        cycleWidth = cards[realCount].offsetLeft - cards[0].offsetLeft;
+      }
+      if (cards.length > 1) {
+        slideStep = cards[1].offsetLeft - cards[0].offsetLeft;
+      }
+      if (!initialized && cards[2] && cycleWidth > 0) {
+        const vpW = viewport.clientWidth;
+        const slideW = cards[2].offsetWidth;
+        const centered = cards[2].offsetLeft - (vpW - slideW) / 2;
+        offset = ((centered % cycleWidth) + cycleWidth) % cycleWidth;
+        initialized = true;
+      }
+    };
+
+    measure();
+    window.addEventListener("load", measure);
+    window.addEventListener("resize", measure, { passive: true });
+    if ("ResizeObserver" in window) {
+      new ResizeObserver(measure).observe(track);
+    }
+
+    pauseCarousel = () => { targetSpeed = 0; };
+    resumeCarousel = () => { targetSpeed = baseSpeed; };
+
+    wrap.addEventListener("mouseenter", pauseCarousel);
+    wrap.addEventListener("mouseleave", resumeCarousel);
+    wrap.addEventListener("pointerenter", pauseCarousel);
+    wrap.addEventListener("pointerleave", resumeCarousel);
+    wrap.addEventListener("focusin", pauseCarousel);
+    wrap.addEventListener("focusout", resumeCarousel);
+
+    prevBtn?.addEventListener("click", () => {
+      impulse -= slideStep;
+    });
+    nextBtn?.addEventListener("click", () => {
+      impulse += slideStep;
+    });
+
+    const tick = () => {
+      speed += (targetSpeed - speed) * 0.06;
+      const stepDelta = impulse * 0.12;
+      impulse *= 0.88;
+      if (Math.abs(impulse) < 0.05) impulse = 0;
+
+      if (cycleWidth > 0) {
+        offset = ((offset + speed + stepDelta) % cycleWidth + cycleWidth) % cycleWidth;
+        track.style.transform = `translate3d(${-offset.toFixed(2)}px, 0, 0)`;
+      }
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }
+
+  // 3. Shared Auto-Advancing Lightbox (for both Top Hero Carousel & Bottom 2x2 Gallery)
+  const lb = document.getElementById("pd-lightbox");
+  const lbImg = document.getElementById("pd-lb-img");
+  const lbCounter = document.getElementById("pd-lb-counter");
+  const lbPrev = document.getElementById("pd-lb-prev");
+  const lbNext = document.getElementById("pd-lb-next");
+
+  let activeLbList = heroSlides;
+  let lbIdx = 0;
+  let lbTimer = null;
+  let lbAutoPlay = false;
+
+  const stopLbTimer = () => {
+    if (lbTimer !== null) {
+      clearInterval(lbTimer);
+      lbTimer = null;
+    }
+  };
+
+  const renderLb = () => {
+    const img = activeLbList[lbIdx];
+    if (!img || !lbImg) return;
+    lbImg.classList.add("is-fading");
+    window.setTimeout(() => {
+      lbImg.src = img.src;
+      lbImg.alt = img.alt;
+      if (lbCounter) lbCounter.textContent = `${lbIdx + 1} / ${activeLbList.length}`;
+      lbImg.classList.remove("is-fading");
+    }, 110);
+  };
+
+  const startLbTimer = () => {
+    stopLbTimer();
+    if (!lbAutoPlay || activeLbList.length <= 1) return;
+    lbTimer = window.setInterval(() => {
+      lbIdx = (lbIdx + 1) % activeLbList.length;
+      renderLb();
+    }, 3500);
+  };
+
+  const openLb = (list, idx, autoPlay) => {
+    activeLbList = list;
+    lbIdx = idx;
+    lbAutoPlay = autoPlay;
+    const img = activeLbList[lbIdx];
+    if (img && lbImg) {
+      lbImg.src = img.src;
+      lbImg.alt = img.alt;
+      lbImg.classList.remove("is-fading");
+    }
+    if (lbCounter) lbCounter.textContent = `${lbIdx + 1} / ${activeLbList.length}`;
+    lb?.removeAttribute("hidden");
+    document.body.style.overflow = "hidden";
+    pauseCarousel();
+    startLbTimer();
+  };
+
+  const closeLb = () => {
+    stopLbTimer();
+    lb?.setAttribute("hidden", "");
+    document.body.style.overflow = "";
+    resumeCarousel();
+  };
+
+  document.querySelectorAll("[data-hero-lb-open]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      openLb(heroSlides, Number(btn.getAttribute("data-hero-lb-open") || "0"), true);
+    });
+  });
+
+  document.querySelectorAll("[data-pd-lb-open]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      openLb(galleryImages, Number(btn.getAttribute("data-pd-lb-open") || "0"), false);
+    });
+  });
+
+  document.querySelectorAll("[data-pd-lb-close]").forEach((el) => {
+    el.addEventListener("click", closeLb);
+  });
+
+  lbPrev?.addEventListener("click", () => {
+    if (!activeLbList.length) return;
+    lbIdx = (lbIdx - 1 + activeLbList.length) % activeLbList.length;
+    renderLb();
+    startLbTimer();
+  });
+
+  lbNext?.addEventListener("click", () => {
+    if (!activeLbList.length) return;
+    lbIdx = (lbIdx + 1) % activeLbList.length;
+    renderLb();
+    startLbTimer();
+  });
+
+  lbImg?.addEventListener("mouseenter", stopLbTimer);
+  lbImg?.addEventListener("mouseleave", startLbTimer);
+
+  window.addEventListener("keydown", (e) => {
+    if (!lb || lb.hasAttribute("hidden")) return;
+    if (e.key === "Escape") closeLb();
+    if (e.key === "ArrowLeft") lbPrev?.click();
+    if (e.key === "ArrowRight") lbNext?.click();
+  });
+
+  // 4. Newsletter form
+  const nlForm = document.getElementById("pd-nl-form");
+  nlForm?.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const btn = nlForm.querySelector("button");
+    if (btn) btn.textContent = "Subscribed ✓";
+    nlForm.reset();
+  });
+</script>
+
+<style>
+  .project-detail-page {
+    background-color: var(--color-surface-white);
+  }
+
+  /* Entrance animations */
+  .pd-enter {
+    opacity: 0;
+    transform: translateY(14px);
+    animation: pdFadeUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+  .pd-enter-1 { animation-delay: 0.04s; }
+  .pd-enter-2 { animation-delay: 0.1s; }
+
+  @keyframes pdFadeUp {
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  /* Scroll-reveal utility */
+  .anim-fade,
+  .anim-slide-up,
+  .anim-zoom {
+    opacity: 0;
+    transition:
+      opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .anim-slide-up { transform: translateY(20px); }
+  .anim-zoom { transform: scale(0.84); }
+
+  .reveal-sec.is-visible .anim-fade,
+  .reveal-sec.is-visible .anim-slide-up,
+  .reveal-sec.is-visible .anim-zoom {
+    opacity: 1;
+    transform: none;
+  }
+
+  .anim-d50 { transition-delay: 60ms; }
+  .anim-d100 { transition-delay: 120ms; }
+  .anim-d150 { transition-delay: 180ms; }
+
+  /* =========================================================================
+     1. CENTERED PROJECT HERO (7396c8db)
+     ========================================================================= */
+  .pd-hero {
+    padding-top: 27px;
+    padding-bottom: 60px;
+  }
+
+  .pd-hero-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  .pd-category {
+    font-size: 12px;
+    line-height: 15.6px;
+    font-weight: 500;
+    color: var(--color-brand-green);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 12px;
+    text-decoration: none;
+  }
+
+  .pd-category:hover {
+    text-decoration: underline;
+  }
+
+  .pd-title {
+    font-size: 48px;
+    line-height: 52.8px;
+    font-weight: 500;
+    color: var(--color-ink-dark);
+    margin: 0;
+    letter-spacing: -0.02em;
+  }
+
+  /* =========================================================================
+     2. FULL-BLEED PEEKING CENTER CAROUSEL (a60d1e8 / 3f7a5d5)
+     ========================================================================= */
+  .pd-carousel-sec {
+    margin-bottom: 40px;
+  }
+
+  .pd-carousel-wrap {
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+  }
+
+  .pd-carousel-viewport {
+    width: 100%;
+    overflow: hidden;
+  }
+
+  .pd-carousel-track {
+    display: flex;
+    gap: 20px;
+    will-change: transform;
+  }
+
+  .pd-slide {
+    flex: 0 0 624px;
+    height: 465px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    border-radius: 16px;
+    overflow: hidden;
+    cursor: pointer;
+    display: block;
+  }
+
+  .pd-slide img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 16px;
+    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .pd-slide:hover img {
+    transform: scale(1.03);
+  }
+
+  .pd-arrow {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 4;
+    width: 60px;
+    height: 60px;
+    border-radius: 100%;
+    border: 0;
+    background-color: var(--color-surface-cream);
+    color: var(--color-brand-green);
+    font-size: 20px;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background-color 0.3s ease, color 0.3s ease;
+  }
+
+  .pd-arrow:hover {
+    background-color: var(--color-brand-green);
+    color: var(--color-accent-lime);
+  }
+
+  .pd-arrow-prev { left: 20px; }
+  .pd-arrow-next { right: 20px; }
+
+  /* =========================================================================
+     3. DIVIDER + 4-COLUMN PROJECT META STRIP (ba6da38 + b92a2f6)
+     ========================================================================= */
+  .pd-meta-sec {
+    margin-bottom: 80px;
+  }
+
+  .pd-divider {
+    width: 100%;
+    height: 1px;
+    background-color: var(--color-border-light);
+    margin: 40px 0;
+  }
+
+  .pd-meta-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    flex-wrap: wrap;
+  }
+
+  .pd-meta-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .pd-meta-icon {
+    font-size: 25px;
+    line-height: 1;
+    color: var(--color-brand-green);
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .pd-meta-text {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .pd-meta-label {
+    font-size: 11px;
+    line-height: 1.3;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--color-brand-green);
+  }
+
+  .pd-meta-value {
+    font-size: 14px;
+    line-height: 1.4;
+    font-weight: 400;
+    color: var(--color-ink-dark);
+  }
+
+  /* =========================================================================
+     4. 3-COLUMN PURPOSE / PHOTO+FLOWER CTA / CHALLENGE (ff4da98)
+     ========================================================================= */
+  .pd-story-sec {
+    margin-bottom: 108px;
+  }
+
+  .pd-story-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    min-height: 517px;
+  }
+
+  .pd-story-card {
+    position: relative;
+    background-color: var(--color-surface-cream);
+    border-radius: 16px;
+    padding: 90px 60px 45px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .pd-card-sparkle {
+    position: absolute;
+    top: 30px;
+    right: 20px;
+    font-size: 28px;
+    line-height: 1;
+    color: var(--color-ink-dark);
+  }
+
+  .pd-story-title {
+    font-size: 32px;
+    line-height: 38.4px;
+    font-weight: 500;
+    color: var(--color-ink-dark);
+    margin: 0 0 24px;
+  }
+
+  .pd-story-body {
+    font-size: 14.5px;
+    line-height: 1.65;
+    color: var(--color-ink-body);
+    margin: 0;
+  }
+
+  .pd-story-center {
+    position: relative;
+    border-radius: 16px;
+    background-size: cover;
+    background-position: center;
+    background-color: #10551f;
+    min-height: 517px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  .pd-story-center::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-color: rgba(16, 85, 31, 0.72);
+    z-index: 1;
+  }
+
+  /* 3-Layer Concentric Flower CTA */
+  .pd-flower-cta {
+    position: relative;
+    z-index: 2;
+    width: 280px;
+    height: 280px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+  }
+
+  .pd-fc-layer {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) rotate(0deg);
+    -webkit-mask-image: url("/images/flower-c338ccbc73.svg");
+    mask-image: url("/images/flower-c338ccbc73.svg");
+    -webkit-mask-size: contain;
+    mask-size: contain;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    -webkit-mask-position: center;
+    mask-position: center;
+    transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .pd-fc-outer {
+    width: 280px;
+    height: 280px;
+    background-color: var(--color-brand-green);
+  }
+
+  .pd-fc-mid {
+    width: 240px;
+    height: 240px;
+    background-color: var(--color-accent-lime);
+  }
+
+  .pd-fc-inner {
+    width: 206px;
+    height: 206px;
+    background-color: var(--color-surface-cream);
+  }
+
+  .pd-flower-cta:hover .pd-fc-outer {
+    transform: translate(-50%, -50%) rotate(30deg) scale(1.03);
+  }
+
+  .pd-flower-cta:hover .pd-fc-mid {
+    transform: translate(-50%, -50%) rotate(-24deg) scale(1.02);
+  }
+
+  .pd-flower-cta:hover .pd-fc-inner {
+    transform: translate(-50%, -50%) rotate(15deg);
+  }
+
+  .pd-fc-content {
+    position: relative;
+    z-index: 3;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    text-align: center;
+    color: var(--color-ink-dark);
+  }
+
+  .pd-fc-label {
+    font-size: 16px;
+    line-height: 1.25;
+    font-weight: 500;
+  }
+
+  .pd-fc-arrow {
+    font-size: 16px;
+    transition: transform 0.35s ease;
+  }
+
+  .pd-flower-cta:hover .pd-fc-arrow {
+    transform: translateY(4px);
+  }
+
+  /* =========================================================================
+     5. WHAT WE DO — 4-COLUMN SOLUTIONS (55a2504)
+     ========================================================================= */
+  .pd-solutions-sec {
+    margin-bottom: 108px;
+  }
+
+  .pd-sol-head {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    margin-bottom: 52px;
+  }
+
+  .pd-sol-title {
+    font-size: 32px;
+    line-height: 38.4px;
+    font-weight: 500;
+    color: var(--color-ink-dark);
+    max-width: 750px;
+    margin: 12px 0 0;
+  }
+
+  .pd-sol-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+  }
+
+  .pd-sol-item {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .pd-sol-item-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding-bottom: 18px;
+    margin-bottom: 18px;
+    border-bottom: 1px solid var(--color-border-light);
+  }
+
+  .pd-sol-flower {
+    font-size: 24px;
+    line-height: 1;
+    color: var(--color-accent-lime);
+    flex-shrink: 0;
+    display: inline-flex;
+  }
+
+  .pd-sol-item-title {
+    font-size: 16px;
+    line-height: 1.3;
+    font-weight: 400;
+    color: var(--color-ink-dark);
+    margin: 0;
+  }
+
+  .pd-sol-item-desc {
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--color-ink-body);
+    margin: 0;
+  }
+
+  /* =========================================================================
+     6. 2x2 GALLERY GRID (d701f08)
+     ========================================================================= */
+  .pd-gallery-sec {
+    margin-bottom: 108px;
+  }
+
+  .pd-gallery-title {
+    font-size: 24px;
+    line-height: 28.8px;
+    font-weight: 500;
+    color: var(--color-ink-dark);
+    margin: 0 0 24px;
+  }
+
+  .pd-gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+  }
+
+  .pd-gal-item {
+    position: relative;
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    border-radius: 16px;
+    overflow: hidden;
+    aspect-ratio: 3 / 2;
+    cursor: pointer;
+  }
+
+  .pd-gal-item img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .pd-gal-overlay {
+    position: absolute;
+    inset: 0;
+    background-color: rgba(12, 47, 37, 0);
+    transition: background-color 0.35s ease;
+  }
+
+  .pd-gal-item:hover img {
+    transform: scale(1.04);
+  }
+
+  .pd-gal-item:hover .pd-gal-overlay {
+    background-color: rgba(12, 47, 37, 0.14);
+  }
+
+  /* =========================================================================
+     7. NEWSLETTER BAR (3e23a53b / 487568a)
+     ========================================================================= */
+  .pd-newsletter {
+    padding-bottom: 72px;
+  }
+
+  .pd-nl-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 32px;
+    flex-wrap: wrap;
+  }
+
+  .pd-nl-title {
+    display: inline-flex;
+    align-items: center;
+    font-size: 32px;
+    font-weight: 500;
+    line-height: 38.4px;
+    color: var(--color-ink-dark);
+    margin: 0;
+  }
+
+  .pd-nl-flower {
+    display: inline-block;
+    width: 22px;
+    height: 22px;
+    margin-inline: 1px;
+    transform: translateY(1px);
+  }
+
+  .pd-nl-form {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex: 1;
+    max-width: 520px;
+  }
+
+  .pd-nl-form input {
+    flex: 1;
+    min-width: 0;
+    padding: 15px 16px;
+    border: 1px solid var(--color-border-light);
+    border-radius: var(--radius-btn);
+    font-size: 14px;
+    background-color: var(--color-surface-white);
+    outline: none;
+  }
+
+  .pd-nl-form input:focus {
+    border-color: var(--color-brand-green);
+  }
+
+  /* =========================================================================
+     LIGHTBOX MODAL
+     ========================================================================= */
+  .pd-lightbox {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+
+  .pd-lightbox[hidden] {
+    display: none;
+  }
+
+  .pd-lb-backdrop {
+    position: absolute;
+    inset: 0;
+    background-color: rgba(12, 47, 37, 0.88);
+    backdrop-filter: blur(4px);
+  }
+
+  .pd-lb-dialog {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 980px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+  }
+
+  .pd-lb-figure {
+    position: relative;
+    margin: 0;
+    width: 100%;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.4);
+  }
+
+  .pd-lb-figure img {
+    display: block;
+    width: 100%;
+    max-height: 80vh;
+    object-fit: cover;
+    opacity: 1;
+    transition: opacity 0.22s ease;
+  }
+
+  .pd-lb-figure img.is-fading {
+    opacity: 0.25;
+  }
+
+  .pd-lb-counter {
+    position: absolute;
+    bottom: 16px;
+    right: 16px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background-color: rgba(12, 47, 37, 0.78);
+    color: var(--color-surface-white);
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+  }
+
+  .pd-lb-close {
+    position: absolute;
+    top: -48px;
+    right: 0;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 0;
+    background-color: var(--color-surface-cream);
+    color: var(--color-ink-dark);
+    font-size: 26px;
+    line-height: 1;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .pd-lb-close:hover {
+    background-color: var(--color-accent-lime);
+  }
+
+  .pd-lb-nav {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    border: 0;
+    background-color: var(--color-surface-cream);
+    color: var(--color-brand-green);
+    font-size: 18px;
+    cursor: pointer;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color 0.25s ease, color 0.25s ease;
+  }
+
+  .pd-lb-nav:hover {
+    background-color: var(--color-brand-green);
+    color: var(--color-accent-lime);
+  }
+
+  /* =========================================================================
+     RESPONSIVE
+     ========================================================================= */
+  @media (max-width: 1100px) {
+    .pd-story-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .pd-story-card {
+      padding: 64px 36px 40px;
+    }
+
+    .pd-story-center {
+      min-height: 380px;
+    }
+
+    .pd-sol-grid {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 28px;
+    }
+
+    .pd-slide {
+      flex: 0 0 68vw;
+      height: 380px;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .pd-hero {
+      padding-top: 16px;
+      padding-bottom: 36px;
+    }
+
+    .pd-title {
+      font-size: 34px;
+      line-height: 1.15;
+    }
+
+    .pd-slide {
+      flex: 0 0 78vw;
+      height: 250px;
+    }
+
+    .pd-arrow {
+      width: 44px;
+      height: 44px;
+      font-size: 16px;
+    }
+
+    .pd-arrow-prev { left: 10px; }
+    .pd-arrow-next { right: 10px; }
+
+    .pd-meta-sec,
+    .pd-story-sec,
+    .pd-solutions-sec,
+    .pd-gallery-sec {
+      margin-bottom: 60px;
+    }
+
+    .pd-meta-row {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+    }
+
+    .pd-story-card {
+      padding: 52px 24px 32px;
+    }
+
+    .pd-story-title,
+    .pd-sol-title {
+      font-size: 26px;
+      line-height: 1.2;
+    }
+
+    .pd-sol-grid,
+    .pd-gallery-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .pd-flower-cta {
+      width: 220px;
+      height: 220px;
+    }
+
+    .pd-fc-outer { width: 220px; height: 220px; }
+    .pd-fc-mid { width: 188px; height: 188px; }
+    .pd-fc-inner { width: 162px; height: 162px; }
+
+    .pd-newsletter {
+      padding-bottom: 48px;
+    }
+
+    .pd-nl-form {
+      width: 100%;
+      max-width: 100%;
+    }
+
+    .pd-lb-nav {
+      display: none;
+    }
+  }
+</style>

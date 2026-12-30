@@ -1,0 +1,400 @@
+---
+import { siteData } from "../data/site";
+const { efficiency, brand } = siteData;
+---
+
+<section class="efficiency-section" id="efficiency">
+  <div class="container-wide">
+    <!-- Top Cream Header Panel (177ceaf) -->
+    <div class="efficiency-top">
+      <div class="efficiency-top-inner">
+        <div class="efficiency-header">
+          <span class="eyebrow anim-fade">{efficiency.eyebrow}</span>
+          <h2 class="section-title eff-heading anim-fade anim-d50">{efficiency.title}</h2>
+        </div>
+
+        <div class="efficiency-notes">
+          <div class="eff-note eff-note-left">
+            <span class="eff-sparkle eff-sparkle-left anim-zoom" aria-hidden="true">
+              <i class="vt-icon">&#xe905;</i>
+            </span>
+            <p class="eff-note-text">{efficiency.leftNote}</p>
+          </div>
+
+          <div class="eff-note eff-note-right">
+            <p class="eff-note-text">{efficiency.rightNote}</p>
+            <span class="eff-sparkle eff-sparkle-right anim-zoom" aria-hidden="true">
+              <i class="vt-icon">&#xe905;</i>
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Overlapping Parallax Photo Card (c9bb6ae) -->
+    <div class="efficiency-media" id="efficiency-media">
+      <div
+        class="eff-bg-layer"
+        id="eff-bg-layer"
+        style={`background-image: url('${efficiency.image}')`}
+        aria-hidden="true"
+      ></div>
+
+      <!-- 3-Layer Nested Concentric Flower CTA Badge (3ab366e: 280 -> 240 -> 206px) -->
+      <a
+        href={efficiency.badgeHref}
+        class="flower-cta-badge"
+        style={`--flower-mask: url('${brand.flowerSvg}')`}
+      >
+        <span class="fl-layer fl-outer anim-zoom" aria-hidden="true"></span>
+        <span class="fl-layer fl-mid anim-zoom anim-d50" aria-hidden="true"></span>
+        <span class="fl-layer fl-inner anim-zoom anim-d100" aria-hidden="true"></span>
+
+        <span class="flower-cta-label anim-fade anim-d50">
+          <span class="vamtam-btn-text-wrap">
+            <span class="vamtam-btn-text">Ücretsiz<br />Teklif Al</span>
+            <span class="vamtam-btn-text-abs" aria-hidden="true">Ücretsiz<br />Teklif Al</span>
+          </span>
+          <i class="vt-icon eff-down-arrow" aria-hidden="true">&#xe901;</i>
+        </span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<script>
+  const effSec = document.getElementById("efficiency");
+  const effMedia = document.getElementById("efficiency-media");
+  const effBg = document.getElementById("eff-bg-layer");
+
+  if (effSec) {
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            effSec.classList.add("is-visible");
+            io.unobserve(effSec);
+          }
+        });
+      },
+      { threshold: 0.1 }
+    );
+    io.observe(effSec);
+  }
+
+  // 1:1 Elementor Motion FX: background translateY parallax (height: 130%, speed: 3, range: 0..100%)
+  if (effMedia && effBg) {
+    const updateParallax = () => {
+      if (window.innerWidth < 768) {
+        effBg.style.setProperty("--eff-y", "0px");
+        return;
+      }
+      const rect = effMedia.getBoundingClientRect();
+      const vh = window.innerHeight;
+      const pct = Math.min(Math.max((vh - rect.top) / (vh + rect.height), 0), 1);
+      const y = -20 - pct * 160;
+      effBg.style.setProperty("--eff-y", `${y.toFixed(2)}px`);
+    };
+    window.addEventListener("scroll", updateParallax, { passive: true });
+    window.addEventListener("resize", updateParallax, { passive: true });
+    updateParallax();
+  }
+</script>
+
+<style>
+  .efficiency-section {
+    margin-bottom: 108px;
+    padding: 0;
+  }
+
+  /* Top Cream Header Box (177ceaf) */
+  .efficiency-top {
+    background-color: var(--color-surface-cream);
+    border-radius: 24px 24px 0 0;
+    padding: 80px 30px 40px 30px;
+  }
+
+  .efficiency-top-inner {
+    max-width: 1280px;
+    margin-inline: auto;
+  }
+
+  .efficiency-header {
+    text-align: center;
+  }
+
+  .eff-heading {
+    max-width: 650px;
+    margin: 0 auto 40px;
+  }
+
+  .efficiency-notes {
+    display: flex;
+    align-items: stretch;
+    width: 100%;
+  }
+
+  .eff-note {
+    width: 50%;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding-bottom: 20px;
+  }
+
+  .eff-note-left {
+    border-right: 1px solid var(--color-border-light);
+  }
+
+  .eff-note-right {
+    justify-content: flex-end;
+    text-align: right;
+  }
+
+  .eff-note-text {
+    max-width: 330px;
+    margin-top: 20px;
+    font-size: 20px;
+    font-weight: 500;
+    line-height: 24px;
+    color: var(--color-ink-dark);
+  }
+
+  .eff-sparkle {
+    font-size: 27px;
+    line-height: 1;
+    color: var(--color-accent-lime);
+    flex-shrink: 0;
+    pointer-events: none;
+  }
+
+  .eff-sparkle-left .vt-icon {
+    transform: rotate(-134deg);
+  }
+
+  .eff-sparkle-right .vt-icon {
+    transform: rotate(-46deg);
+  }
+
+  /* Bottom Overlapping Parallax Photo Card (c9bb6ae) */
+  .efficiency-media {
+    position: relative;
+    z-index: 2;
+    margin-top: -20px;
+    min-height: 660px;
+    border-radius: 26px;
+    overflow: hidden;
+    padding: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .eff-bg-layer {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 130%;
+    background-size: cover;
+    background-position: center center;
+    transform: translateY(var(--eff-y, -86px));
+    transition: transform 1s cubic-bezier(0, 0.33, 0.07, 1.03), opacity 1s cubic-bezier(0, 0.33, 0.07, 1.03);
+    will-change: transform;
+  }
+
+  /* 3-Layer Nested Concentric Flower CTA Badge (3ab366e) */
+  .flower-cta-badge {
+    position: relative;
+    z-index: 3;
+    width: 280px;
+    height: 280px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+
+  .fl-layer {
+    position: absolute;
+    -webkit-mask-image: var(--flower-mask);
+    mask-image: var(--flower-mask);
+    -webkit-mask-size: contain;
+    mask-size: contain;
+    -webkit-mask-position: center center;
+    mask-position: center center;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    transition: transform 0.45s var(--ease-out);
+  }
+
+  .fl-outer {
+    width: 280px;
+    height: 278px;
+    background-color: var(--color-brand-green);
+    z-index: 1;
+  }
+
+  .fl-mid {
+    width: 240px;
+    height: 240px;
+    background-color: var(--color-accent-lime);
+    z-index: 2;
+  }
+
+  .fl-inner {
+    width: 206px;
+    height: 206px;
+    background-color: var(--color-surface-cream);
+    z-index: 3;
+  }
+
+  .flower-cta-badge:hover .fl-outer {
+    transform: scale(1.04);
+  }
+
+  .flower-cta-badge:hover .fl-mid {
+    transform: scale(1.02);
+  }
+
+  .flower-cta-label {
+    position: relative;
+    z-index: 4;
+    width: 150px;
+    margin-top: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    color: var(--color-black);
+    text-align: center;
+    font-size: 20px;
+    font-weight: 500;
+    line-height: 24px;
+  }
+
+  .flower-cta-badge:hover .vamtam-btn-text {
+    transform: translate(0px, -101%);
+  }
+
+  .flower-cta-badge:hover .vamtam-btn-text-abs {
+    transform: translate(0px, 0%);
+  }
+
+  .eff-down-arrow {
+    font-size: 20px;
+    color: var(--color-black);
+    transition: transform 0.35s var(--ease-out);
+  }
+
+  .flower-cta-badge:hover .eff-down-arrow {
+    transform: translateY(3px);
+  }
+
+  /* Entrance Animations */
+  .anim-fade,
+  .anim-zoom {
+    opacity: 0;
+  }
+
+  .efficiency-section.is-visible .anim-fade {
+    animation: effFadeIn 0.75s ease both;
+  }
+
+  .efficiency-section.is-visible .anim-zoom {
+    animation: effZoomIn 0.75s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .efficiency-section.is-visible .anim-d50 { animation-delay: 50ms; }
+  .efficiency-section.is-visible .anim-d100 { animation-delay: 100ms; }
+
+  @keyframes effFadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  @keyframes effZoomIn {
+    from { opacity: 0; transform: scale(0.3); }
+    to { opacity: 1; transform: scale(1); }
+  }
+
+  @media (max-width: 1024px) {
+    .efficiency-top {
+      padding: 60px 20px 40px;
+    }
+
+    .efficiency-media {
+      min-height: 60vw;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .efficiency-section {
+      margin-bottom: 64px;
+    }
+
+    .efficiency-top {
+      padding: 40px 20px 32px;
+    }
+
+    .efficiency-notes {
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .eff-note,
+    .eff-note-left,
+    .eff-note-right {
+      width: 100%;
+      border-right: 0;
+      justify-content: center;
+      text-align: center;
+      padding-bottom: 0;
+    }
+
+    .eff-note-text {
+      max-width: 100%;
+      margin-top: 0;
+      font-size: 18px;
+    }
+
+    .eff-sparkle {
+      display: none;
+    }
+
+    .efficiency-media {
+      min-height: 360px;
+      padding: 20px;
+    }
+
+    .eff-bg-layer {
+      height: 100%;
+    }
+
+    .flower-cta-badge {
+      width: 248px;
+      height: 248px;
+    }
+
+    .fl-outer {
+      width: 248px;
+      height: 248px;
+    }
+
+    .fl-mid {
+      width: 210px;
+      height: 210px;
+    }
+
+    .fl-inner {
+      width: 176px;
+      height: 176px;
+    }
+
+    .flower-cta-label {
+      font-size: 18px;
+      line-height: 22px;
+    }
+  }
+</style>

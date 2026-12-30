@@ -1,0 +1,612 @@
+---
+import { siteData } from "../data/site";
+const currentPath = Astro.url.pathname.replace(/\/+$/, "") || "/";
+
+const leftNav = [
+  { label: "Anasayfa", href: "/" },
+  { label: "Hakkımızda", href: "/about-us" },
+  { label: "Hizmetlerimiz", href: "/services" },
+  { label: "Projeler", href: "/projeler" },
+];
+
+const rightNav = [
+  { label: "Bitki Kataloğu", href: "/bitki-katalogu" },
+  { label: "Blog", href: "/blog" },
+  { label: "İletişim", href: "/contact-us" },
+];
+
+function isNavActive(href: string) {
+  const itemPath = href.replace(/\/+$/, "") || "/";
+  return itemPath === "/"
+    ? currentPath === "/"
+    : currentPath === itemPath || currentPath.startsWith(itemPath + "/");
+}
+---
+
+<!-- Top slim corporate info bar (desktop only, scrolls away cleanly) -->
+<div class="site-topbar">
+  <div class="container topbar-inner">
+    <div class="topbar-left">
+      <span class="topbar-item">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+          <circle cx="12" cy="10" r="3" />
+        </svg>
+        Alacaatlı, Çankaya / Ankara · Türkiye Geneli Uygulama
+      </span>
+      <span class="topbar-sep" aria-hidden="true">|</span>
+      <span class="topbar-item">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="10" />
+          <polyline points="12 6 12 12 16 14" />
+        </svg>
+        Her Gün (Pzt–Paz) 08:00 – 19:00
+      </span>
+    </div>
+    <div class="topbar-right">
+      <a href={siteData.brand.phoneHref} class="topbar-link topbar-item">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
+        </svg>
+        {siteData.brand.phone}
+      </a>
+      <span class="topbar-sep" aria-hidden="true">|</span>
+      <span class="topbar-rating">
+        <span class="topbar-star" aria-hidden="true">★</span>
+        4.3 Google (35 Yorum)
+      </span>
+      <span class="topbar-sep" aria-hidden="true">|</span>
+      <a
+        href={siteData.brand.instagramUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="topbar-link topbar-item"
+      >
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
+          <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+          <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
+        </svg>
+        Instagram
+      </a>
+    </div>
+  </div>
+</div>
+
+<header class="site-header" id="site-header">
+  <div class="container header-inner">
+    <!-- Mobile Left: Phone -->
+    <div class="mobile-left">
+      <a href={siteData.brand.phoneHref} class="mobile-icon-btn mobile-phone-btn" aria-label="Bizi arayın">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
+        </svg>
+      </a>
+    </div>
+
+    <!-- Desktop Left Nav -->
+    <nav class="desktop-nav desktop-nav-left" aria-label="Ana menü sol">
+      <ul>
+        {leftNav.map((item) => (
+          <li>
+            <a href={item.href} class:list={["nav-link", { "is-active": isNavActive(item.href) }]}>
+              {item.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+
+    <!-- Center Overhanging Arched White Crest Logo -->
+    <div class="brand-crest-slot">
+      <a href="/" class="brand-crest" aria-label={siteData.brand.name}>
+        <img
+          src={`${siteData.brand.logo}?v=2`}
+          alt={siteData.brand.name}
+          class="logo-crest-img"
+          width="242"
+          height="316"
+        />
+        <img
+          src="/images/asaf-logo-compact.png?v=2"
+          alt={siteData.brand.name}
+          class="logo-compact-img"
+          width="242"
+          height="158"
+        />
+      </a>
+    </div>
+
+    <!-- Desktop Right Nav + CTA -->
+    <div class="desktop-right-wrap">
+      <nav class="desktop-nav desktop-nav-right" aria-label="Ana menü sağ">
+        <ul>
+          {rightNav.map((item) => (
+            <li>
+              <a href={item.href} class:list={["nav-link", { "is-active": isNavActive(item.href) }]}>
+                {item.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+      <a href={siteData.headerCta.href} class="btn btn-green header-quote">
+        {siteData.headerCta.label}
+      </a>
+    </div>
+
+    <!-- Mobile Right: Hamburger -->
+    <div class="mobile-right">
+      <button type="button" class="mobile-icon-btn mobile-menu-btn" id="mobile-menu-toggle" aria-label="Menüyü aç/kapat" aria-expanded="false">
+        <span class="hamburger-lines"></span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Mobile Drawer -->
+  <div class="mobile-drawer" id="mobile-drawer" hidden>
+    <div class="container mobile-drawer-inner">
+      <ul class="mobile-nav-list">
+        {siteData.nav.map((item) => (
+          <li>
+            <a href={item.href} class="mobile-nav-link">{item.label}</a>
+          </li>
+        ))}
+      </ul>
+      <a href={siteData.headerCta.href} class="btn btn-green mobile-drawer-cta">
+        {siteData.headerCta.label}
+      </a>
+    </div>
+  </div>
+</header>
+
+<script is:inline>
+  (function () {
+    const header = document.getElementById("site-header");
+    const toggleBtn = document.getElementById("mobile-menu-toggle");
+    const drawer = document.getElementById("mobile-drawer");
+
+    function updateHeaderScroll() {
+      if (!header) return;
+      if (window.scrollY > 28) {
+        header.classList.add("is-scrolled");
+      } else {
+        header.classList.remove("is-scrolled");
+      }
+    }
+
+    updateHeaderScroll();
+    window.addEventListener("scroll", updateHeaderScroll, { passive: true });
+
+    if (toggleBtn && drawer) {
+      toggleBtn.addEventListener("click", () => {
+        const isOpen = !drawer.hasAttribute("hidden");
+        if (isOpen) {
+          drawer.setAttribute("hidden", "");
+          toggleBtn.setAttribute("aria-expanded", "false");
+          toggleBtn.classList.remove("is-open");
+        } else {
+          drawer.removeAttribute("hidden");
+          toggleBtn.setAttribute("aria-expanded", "true");
+          toggleBtn.classList.add("is-open");
+        }
+      });
+      drawer.querySelectorAll("a").forEach((link) => {
+        link.addEventListener("click", () => {
+          drawer.setAttribute("hidden", "");
+          toggleBtn.setAttribute("aria-expanded", "false");
+          toggleBtn.classList.remove("is-open");
+        });
+      });
+    }
+  })();
+</script>
+
+<style is:inline>
+  /* Top slim dark-green corporate bar */
+  .site-topbar {
+    background-color: var(--color-brand-green, #1c3627);
+    color: rgba(255, 255, 255, 0.88);
+    font-size: 12.5px;
+    line-height: 1;
+    padding: 10px 0;
+    position: relative;
+    z-index: 102;
+  }
+
+  .topbar-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .topbar-left,
+  .topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .topbar-item,
+  .topbar-rating {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .topbar-item svg {
+    color: var(--color-accent-lime, #c6f166);
+    flex-shrink: 0;
+  }
+
+  .topbar-star {
+    color: var(--color-accent-lime, #c6f166);
+    font-size: 13px;
+  }
+
+  .topbar-sep {
+    color: rgba(255, 255, 255, 0.25);
+  }
+
+  .topbar-link {
+    color: #ffffff;
+    font-weight: 600;
+    text-decoration: none;
+    transition: color 0.2s ease;
+  }
+
+  .topbar-link:hover {
+    color: var(--color-accent-lime, #c6f166);
+  }
+
+  /* Sticky main header with dead-center 2x-height overhanging arched white crest */
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    width: 100%;
+    background-color: var(--color-surface-white, #ffffff);
+    height: 80px;
+    display: block;
+    border-radius: 0;
+    border-bottom: 1px solid rgba(28, 54, 39, 0.06);
+    transition:
+      border-radius 0.28s ease,
+      box-shadow 0.28s ease,
+      background-color 0.28s ease,
+      border-color 0.28s ease;
+  }
+
+  .site-header.is-scrolled {
+    background-color: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-radius: 0 0 24px 24px;
+    border-bottom-color: rgba(28, 54, 39, 0.08);
+    box-shadow: 0 12px 32px rgba(12, 47, 37, 0.08);
+  }
+
+  .header-inner {
+    width: 100%;
+    height: 100%;
+    display: grid;
+    grid-template-columns: 1fr 168px 1fr;
+    align-items: center;
+    gap: 16px;
+    position: relative;
+  }
+
+  .desktop-nav ul {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .desktop-nav-left ul {
+    justify-content: flex-end;
+  }
+
+  .desktop-right-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 10px;
+  }
+
+  .nav-link {
+    display: inline-block;
+    padding: 9px 13px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--color-ink-dark);
+    white-space: nowrap;
+    transition: background-color var(--transition-fast), color var(--transition-fast);
+  }
+
+  .nav-link:hover,
+  .nav-link.is-active {
+    background-color: var(--color-surface-cream);
+    color: var(--color-brand-green);
+  }
+
+  .header-quote {
+    margin-left: auto;
+    padding: 11px 20px;
+    font-size: 13.5px;
+    white-space: nowrap;
+  }
+
+  /* Dead-center 2x-height (160px) Overhanging Arched White Crest Badge */
+  .brand-crest-slot {
+    position: relative;
+    width: 168px;
+    height: 100%;
+    justify-self: center;
+  }
+
+  .brand-crest {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 164px;
+    height: 156px;
+    background-color: #ffffff;
+    border: 1px solid rgba(28, 54, 39, 0.09);
+    border-top: 0;
+    border-bottom: 3px solid var(--color-accent-lime, #c6f166);
+    border-radius: 0 0 18px 18px;
+    padding: 10px 18px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 16px 36px rgba(12, 47, 37, 0.13);
+    z-index: 105;
+    transition:
+      width 0.25s ease,
+      height 0.25s ease,
+      padding 0.25s ease,
+      border-radius 0.25s ease,
+      box-shadow 0.25s ease;
+  }
+
+  .brand-crest:hover {
+    border-bottom-color: var(--color-brand-green, #1c3627);
+    box-shadow: 0 20px 42px rgba(12, 47, 37, 0.17);
+  }
+
+  .brand-crest .logo-crest-img {
+    height: 128px;
+    width: auto;
+    display: block;
+    object-fit: contain;
+  }
+
+  .brand-crest .logo-compact-img {
+    display: none;
+    height: 50px;
+    width: auto;
+    object-fit: contain;
+  }
+
+  /* Compact wordmark-only state on scroll (desktop) */
+  .site-header.is-scrolled .brand-crest {
+    width: 136px;
+    height: 80px;
+    padding: 8px 12px;
+    border: 0;
+    border-radius: 0;
+    background-color: transparent;
+    box-shadow: none;
+  }
+
+  .site-header.is-scrolled .brand-crest .logo-crest-img {
+    display: none;
+  }
+
+  .site-header.is-scrolled .brand-crest .logo-compact-img {
+    display: block;
+  }
+
+  .mobile-left,
+  .mobile-right {
+    display: none;
+    align-items: center;
+  }
+
+  .mobile-right {
+    justify-content: flex-end;
+  }
+
+  .mobile-icon-btn {
+    width: 42px;
+    height: 42px;
+    border-radius: 8px;
+    border: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+
+  .mobile-phone-btn {
+    background-color: var(--color-accent-lime);
+    color: var(--color-brand-green);
+  }
+
+  .mobile-menu-btn {
+    background-color: var(--color-brand-green);
+    color: var(--color-surface-white);
+  }
+
+  .hamburger-lines {
+    position: relative;
+    width: 18px;
+    height: 2px;
+    background-color: currentColor;
+    border-radius: 2px;
+    transition: background-color 0.2s;
+  }
+
+  .hamburger-lines::before,
+  .hamburger-lines::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    width: 18px;
+    height: 2px;
+    background-color: currentColor;
+    border-radius: 2px;
+    transition: transform 0.2s;
+  }
+
+  .hamburger-lines::before {
+    top: -5px;
+  }
+
+  .hamburger-lines::after {
+    top: 5px;
+  }
+
+  .mobile-menu-btn.is-open .hamburger-lines {
+    background-color: transparent;
+  }
+
+  .mobile-menu-btn.is-open .hamburger-lines::before {
+    transform: translateY(5px) rotate(45deg);
+  }
+
+  .mobile-menu-btn.is-open .hamburger-lines::after {
+    transform: translateY(-5px) rotate(-45deg);
+  }
+
+  .mobile-drawer {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    z-index: 110;
+    background-color: var(--color-surface-white);
+    border-bottom: 1px solid var(--color-border-light);
+    border-radius: 0 0 22px 22px;
+    box-shadow: 0 20px 40px rgba(12, 47, 37, 0.12);
+    padding: 28px 0 28px;
+  }
+
+  .mobile-nav-list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin: 0 0 20px;
+    padding: 0;
+    list-style: none;
+  }
+
+  .mobile-nav-link {
+    display: block;
+    padding: 12px 14px;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--color-ink-dark);
+  }
+
+  .mobile-nav-link:hover {
+    background-color: var(--color-surface-cream);
+    color: var(--color-brand-green);
+  }
+
+  .mobile-drawer-cta {
+    width: 100%;
+  }
+
+  @media (max-width: 1200px) {
+    .nav-link {
+      padding: 8px 9px;
+      font-size: 13px;
+    }
+
+    .header-inner {
+      grid-template-columns: 1fr 148px 1fr;
+    }
+
+    .brand-crest-slot {
+      width: 148px;
+    }
+
+    .brand-crest {
+      width: 146px;
+      height: 144px;
+      padding: 8px 14px 12px;
+      border-radius: 0 0 16px 16px;
+    }
+
+    .brand-crest .logo-crest-img {
+      height: 118px;
+    }
+  }
+
+  @media (max-width: 1080px) {
+    .site-topbar {
+      display: none;
+    }
+
+    .site-header {
+      height: 68px;
+    }
+
+    .site-header.is-scrolled {
+      border-radius: 0 0 18px 18px;
+    }
+
+    .header-inner {
+      grid-template-columns: 1fr auto 1fr;
+      gap: 8px;
+    }
+
+    .desktop-nav-left,
+    .desktop-right-wrap {
+      display: none;
+    }
+
+    .mobile-left,
+    .mobile-right {
+      display: flex;
+    }
+
+    .brand-crest-slot {
+      width: auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .brand-crest,
+    .site-header.is-scrolled .brand-crest {
+      position: static;
+      transform: none;
+      width: auto;
+      height: auto;
+      padding: 4px 8px;
+      border: 0;
+      border-radius: 0;
+      background-color: transparent;
+      box-shadow: none;
+    }
+
+    .brand-crest .logo-crest-img {
+      display: none;
+    }
+
+    .brand-crest .logo-compact-img {
+      display: block;
+      height: 44px;
+      width: auto;
+    }
+  }
+</style>

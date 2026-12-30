@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" width="80" height="80" fill="none">
+  <circle cx="40" cy="40" r="34" fill="#1C3627" fill-opacity="0.06"/>
+  <!-- Circular eco cycle -->
+  <path d="M58 26A23 23 0 0 0 21 28" stroke="#1C3627" stroke-width="2" stroke-linecap="round"/>
+  <path d="M22 54A23 23 0 0 0 59 52" stroke="#1C3627" stroke-width="2" stroke-linecap="round"/>
+  <path d="M54 27L59 26.5L58 21.5" stroke="#1C3627" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M26 53L21 53.5L22 58.5" stroke="#1C3627" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Botanical leaf + water drop -->
+  <path d="M40 54C40 54 27 47 27 35C27 28 33 24 40 24C47 24 53 28 53 35C53 47 40 54 40 54Z" fill="#C6F166" fill-opacity="0.4" stroke="#1C3627" stroke-width="2.2" stroke-linejoin="round"/>
+  <path d="M40 28V54M40 38L47 33M40 44L33 39" stroke="#1C3627" stroke-width="1.9" stroke-linecap="round"/>
+</svg>

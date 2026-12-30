@@ -1,0 +1,956 @@
+---
+import Layout from "../layouts/Layout.astro";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import { siteData } from "../data/site";
+
+const { aboutPage, brand } = siteData;
+const baseUrl = brand.websiteUrl || "https://asafpeyzaj.com";
+
+const aboutJsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "AboutPage",
+      "@id": `${baseUrl}/about-us#webpage`,
+      url: `${baseUrl}/about-us`,
+      name: aboutPage.seoTitle,
+      description: aboutPage.seoDescription,
+      inLanguage: "tr-TR",
+    },
+    {
+      "@type": "HomeAndConstructionBusiness",
+      "@id": `${baseUrl}/#organization`,
+      name: brand.name,
+      url: baseUrl,
+      telephone: brand.phone,
+      email: brand.email,
+      foundingDate: "2023",
+      address: {
+        "@type": "PostalAddress",
+        streetAddress: "Alacaatlı Cd. No:22, Prof. Dr. Ahmet Taner Kışlalı",
+        addressLocality: "Çankaya",
+        addressRegion: "Ankara",
+        postalCode: "06810",
+        addressCountry: "TR",
+      },
+      geo: {
+        "@type": "GeoCoordinates",
+        latitude: 39.865725756809276,
+        longitude: 32.683866457523735,
+      },
+      aggregateRating: {
+        "@type": "AggregateRating",
+        ratingValue: "4.3",
+        reviewCount: "35",
+        bestRating: "5",
+      },
+      sameAs: [brand.instagramUrl],
+    },
+    {
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Anasayfa", item: `${baseUrl}/` },
+        { "@type": "ListItem", position: 2, name: "Hakkımızda", item: `${baseUrl}/about-us` },
+      ],
+    },
+  ],
+};
+---
+
+<Layout
+  title={aboutPage.seoTitle}
+  description={aboutPage.seoDescription}
+  canonicalPath="/about-us"
+  ogImage={aboutPage.hero.image}
+  jsonLd={aboutJsonLd}
+>
+  <Header />
+
+  <main class="about-page">
+    <!-- 0. Page Hero (ABOUT US + Title + Wide Banner Photo) -->
+    <section class="ap-hero">
+      <div class="container">
+        <div class="ap-hero-head">
+          <span class="eyebrow anim-in">{aboutPage.hero.eyebrow}</span>
+          <h1 class="ap-hero-title anim-in anim-d50">
+            {aboutPage.hero.title.split("\n").map((line, i) => (
+              <>
+                {i > 0 && <br />}
+                {line}
+              </>
+            ))}
+          </h1>
+        </div>
+
+        <div class="ap-hero-photo-wrap" id="ap-hero-wrap">
+          <div
+            class="ap-hero-photo"
+            id="ap-hero-photo"
+            style={`background-image: url('${aboutPage.hero.image}')`}
+            role="img"
+            aria-label="ASAF Peyzaj ve Tasarım modern villa bahçesi uygulaması"
+          ></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1. 3-Item Trust Strip (3d610be) -->
+    <section class="ap-trust">
+      <div class="container">
+        <ul class="ap-trust-grid">
+          {aboutPage.trustStrip.map((label) => (
+            <li class="ap-trust-item">
+              <span class="ap-trust-icon" aria-hidden="true">
+                <i class="vt-icon">&#xe907;</i>
+              </span>
+              <span>{label}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+
+    <!-- 2. Who We Are (ae590c9) -->
+    <section class="ap-who reveal-sec">
+      <div class="container">
+        <div class="ap-who-grid">
+          <div class="ap-who-text">
+            <span class="eyebrow anim-fade">{aboutPage.whoWeAre.eyebrow}</span>
+            <h2 class="section-title ap-who-title anim-fade anim-d50">
+              {aboutPage.whoWeAre.title}
+            </h2>
+            <p class="ap-body-text anim-slide-up">{aboutPage.whoWeAre.description}</p>
+          </div>
+
+          <div class="ap-who-media">
+            <span class="ap-who-sparkle anim-zoom" aria-hidden="true">
+              <i class="vt-icon">&#xe905;</i>
+            </span>
+            <div
+              class="ap-who-photo"
+              style={`background-image: url('${aboutPage.whoWeAre.image}')`}
+              role="img"
+              aria-label="ASAF Peyzaj ahşap deck ve adım taşı uygulaması"
+            ></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. 4 Value Cards (53dffd0 — 4x .vamtam-cp-top Cream Cards) -->
+    <section class="ap-values reveal-sec">
+      <div class="container">
+        <div class="ap-values-grid">
+          {aboutPage.values.map((val, idx) => (
+            <article class={`ap-value-card vamtam-cp-top anim-slide-up anim-d${idx * 50}`}>
+              <div class="ap-value-icon">
+                <img src={val.icon} alt="" width="76" height="76" />
+              </div>
+              <h3 class="ap-value-title">{val.title}</h3>
+              <p class="ap-value-desc">{val.description}</p>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Our Vision (2e5d8fc — Dark Green .vamtam-cp-flower-top Blooming Crown) -->
+    <section class="ap-vision reveal-sec">
+      <div class="container-wide">
+        <div class="ap-vision-card vamtam-cp-flower-top">
+          <span class="ap-vis-sparkle ap-vis-sparkle-left anim-zoom" aria-hidden="true">
+            <i class="vt-icon">&#xe905;</i>
+          </span>
+          <span class="ap-vis-sparkle ap-vis-sparkle-right anim-zoom" aria-hidden="true">
+            <i class="vt-icon">&#xe905;</i>
+          </span>
+
+          <div class="ap-vision-inner">
+            <span class="ap-vision-eyebrow anim-fade">{aboutPage.vision.eyebrow}</span>
+            <h2 class="ap-vision-title anim-fade anim-d50">{aboutPage.vision.title}</h2>
+            <p class="ap-vision-desc anim-slide-up">{aboutPage.vision.description}</p>
+            <a href={aboutPage.vision.cta.href} class="btn btn-lime">
+              {aboutPage.vision.cta.label}
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Our Mission (90e870d — 2-Col Cream Card + Portrait Photo) -->
+    <section class="ap-mission reveal-sec">
+      <div class="container">
+        <div class="ap-mission-grid">
+          <div class="ap-mission-card">
+            <span class="ap-mission-sparkle anim-zoom" aria-hidden="true">
+              <i class="vt-icon">&#xe905;</i>
+            </span>
+            <span class="eyebrow anim-fade">{aboutPage.mission.eyebrow}</span>
+            <h2 class="section-title ap-mission-title anim-fade anim-d50">
+              {aboutPage.mission.title}
+            </h2>
+            <div class="ap-mission-paragraphs anim-slide-up">
+              {aboutPage.mission.paragraphs.map((p) => (
+                <p class="ap-body-text">{p}</p>
+              ))}
+            </div>
+          </div>
+
+          <div
+            class="ap-mission-photo"
+            style={`background-image: url('${aboutPage.mission.image}')`}
+            role="img"
+            aria-label="ASAF Peyzaj anıt zeytin ve bitkilendirme uygulaması"
+          ></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Our Team (b5d7c11 — 4x .vamtam-cp-top Team Cards with Hover Color Flip) -->
+    <section class="ap-team reveal-sec">
+      <div class="container">
+        <span class="eyebrow anim-fade">{aboutPage.team.eyebrow}</span>
+        <div class="ap-team-header">
+          <h2 class="section-title ap-team-title anim-fade anim-d50">
+            {aboutPage.team.title}
+          </h2>
+          <p class="ap-body-text ap-team-desc anim-slide-up">
+            {aboutPage.team.description}
+          </p>
+        </div>
+
+        <div class="ap-team-grid">
+          {aboutPage.team.members.map((member, idx) => (
+            <article class={`ap-team-card vamtam-cp-top anim-slide-up anim-d${idx * 50}`}>
+              <div class="ap-team-photo-wrap">
+                <img
+                  src={member.image}
+                  alt={member.name}
+                  width="305"
+                  height="339"
+                />
+              </div>
+              <div class="ap-team-meta">
+                <h3 class="ap-team-name">{member.name}</h3>
+                <span class="ap-team-role">{member.role}</span>
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. Bottom Parallax CTA (eeeb443 — 1280x660 Parallax Photo + 3-Layer Flower CTA) -->
+    <section class="ap-bottom-cta reveal-sec">
+      <div class="container">
+        <h2 class="section-title ap-bottom-title anim-fade">
+          {aboutPage.bottomCta.title}
+        </h2>
+
+        <div class="ap-parallax-card" id="ap-parallax-card">
+          <div
+            class="ap-parallax-bg"
+            id="ap-parallax-bg"
+            style={`background-image: url('${aboutPage.bottomCta.image}')`}
+            aria-hidden="true"
+          ></div>
+
+          <a
+            href={aboutPage.bottomCta.badgeHref}
+            class="flower-cta-badge"
+            style={`--flower-mask: url('${brand.flowerSvg}')`}
+          >
+            <span class="fl-layer fl-outer anim-zoom" aria-hidden="true"></span>
+            <span class="fl-layer fl-mid anim-zoom anim-d50" aria-hidden="true"></span>
+            <span class="fl-layer fl-inner anim-zoom anim-d100" aria-hidden="true"></span>
+
+            <span class="flower-cta-label anim-fade anim-d50">
+              <span class="vamtam-btn-text-wrap">
+                <span class="vamtam-btn-text">Ücretsiz<br />Teklif Al</span>
+                <span class="vamtam-btn-text-abs" aria-hidden="true">Ücretsiz<br />Teklif Al</span>
+              </span>
+              <i class="vt-icon eff-down-arrow" aria-hidden="true">&#xe901;</i>
+            </span>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <Footer />
+</Layout>
+
+<script>
+  // IntersectionObserver for all reveal sections on /about-us
+  const revealSecs = document.querySelectorAll(".reveal-sec");
+  if (revealSecs.length) {
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+            io.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.1 }
+    );
+    revealSecs.forEach((sec) => io.observe(sec));
+  }
+
+  // 1:1 Elementor Motion FX: Hero banner scroll-scale (in-out-in, start: 20%, end: 54%, speed: 4 -> up to 1.40)
+  const apHeroWrap = document.getElementById("ap-hero-wrap");
+  const apHeroPhoto = document.getElementById("ap-hero-photo");
+  if (apHeroWrap && apHeroPhoto) {
+    const updateHeroScale = () => {
+      if (window.innerWidth < 768) {
+        apHeroPhoto.style.setProperty("--scale", "1");
+        return;
+      }
+      const rect = apHeroWrap.getBoundingClientRect();
+      const vh = window.innerHeight;
+      const pct = ((vh - rect.top) / (vh + rect.height)) * 100;
+      let scale = 1;
+      if (pct < 20) {
+        scale = 1 + Math.min((20 - pct) / 20, 1) * 0.4;
+      } else if (pct > 54) {
+        scale = 1 + Math.min((pct - 54) / 46, 1) * 0.4;
+      }
+      apHeroPhoto.style.setProperty("--scale", scale.toFixed(5));
+    };
+    window.addEventListener("scroll", updateHeroScale, { passive: true });
+    window.addEventListener("resize", updateHeroScale, { passive: true });
+    updateHeroScale();
+  }
+
+  // 1:1 Elementor Motion FX: Bottom CTA background translateY parallax (height: 130%, speed: 3)
+  const pCard = document.getElementById("ap-parallax-card");
+  const pBg = document.getElementById("ap-parallax-bg");
+  if (pCard && pBg) {
+    const updateParallax = () => {
+      if (window.innerWidth < 768) {
+        pBg.style.setProperty("--ap-y", "0px");
+        return;
+      }
+      const rect = pCard.getBoundingClientRect();
+      const vh = window.innerHeight;
+      const pct = Math.min(Math.max((vh - rect.top) / (vh + rect.height), 0), 1);
+      const y = -20 - pct * 160;
+      pBg.style.setProperty("--ap-y", `${y.toFixed(2)}px`);
+    };
+    window.addEventListener("scroll", updateParallax, { passive: true });
+    window.addEventListener("resize", updateParallax, { passive: true });
+    updateParallax();
+  }
+</script>
+
+<style>
+  .about-page {
+    padding-top: 32px;
+  }
+
+  .ap-body-text {
+    font-size: 16px;
+    font-weight: 400;
+    line-height: 1.5;
+    color: var(--color-ink-dark);
+  }
+
+  /* 0. Page Hero */
+  .ap-hero {
+    margin-bottom: 44px;
+  }
+
+  .ap-hero-head {
+    text-align: center;
+    max-width: 720px;
+    margin: 0 auto 44px;
+  }
+
+  .ap-hero-title {
+    font-size: var(--text-h1);
+    font-weight: 500;
+    line-height: 1.1;
+    color: var(--color-ink-dark);
+  }
+
+  .ap-hero-photo-wrap {
+    width: 100%;
+    border-radius: 26px;
+    overflow: hidden;
+  }
+
+  .ap-hero-photo {
+    width: 100%;
+    height: 490px;
+    background-size: cover;
+    background-position: center center;
+    --scale: 1;
+    transform: scale(var(--scale));
+    transform-origin: center center;
+    will-change: transform;
+    transition: transform 1s cubic-bezier(0, 0.33, 0.07, 1.03), opacity 1s cubic-bezier(0, 0.33, 0.07, 1.03);
+  }
+
+  /* 1. Trust Strip (3d610be) */
+  .ap-trust {
+    margin-bottom: 108px;
+  }
+
+  .ap-trust-grid {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    flex-wrap: wrap;
+  }
+
+  .ap-trust-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--color-ink-dark);
+  }
+
+  .ap-trust-icon {
+    width: 36px;
+    height: 36px;
+    padding: 11px;
+    border-radius: 100%;
+    background-color: var(--color-accent-lime);
+    color: var(--color-brand-green);
+    font-size: 14px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  /* 2. Who We Are (ae590c9) */
+  .ap-who {
+    margin-bottom: 108px;
+  }
+
+  .ap-who-grid {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 64px;
+  }
+
+  .ap-who-text {
+    width: 515px;
+    max-width: 100%;
+  }
+
+  .ap-who-title {
+    margin-bottom: 24px;
+  }
+
+  .ap-who-media {
+    position: relative;
+    width: 540px;
+    max-width: 100%;
+    flex-shrink: 0;
+  }
+
+  .ap-who-sparkle {
+    position: absolute;
+    left: -26px;
+    top: -25px;
+    z-index: 3;
+    font-size: 27px;
+    line-height: 1;
+    color: var(--color-brand-green);
+    pointer-events: none;
+  }
+
+  .ap-who-sparkle .vt-icon {
+    transform: rotate(-134deg);
+  }
+
+  .ap-who-photo {
+    width: 100%;
+    height: 404px;
+    border-radius: 16px;
+    background-size: cover;
+    background-position: center center;
+  }
+
+  /* 3. 4 Value Cards (53dffd0) */
+  .ap-values {
+    margin-bottom: 108px;
+  }
+
+  .ap-values-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+  }
+
+  .ap-value-card {
+    background-color: var(--color-surface-cream);
+    min-height: 352px;
+    padding: 84px 30px 36px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .ap-value-icon {
+    height: 82px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 24px;
+  }
+
+  .ap-value-icon img {
+    max-height: 78px;
+    width: auto;
+    object-fit: contain;
+  }
+
+  .ap-value-title {
+    font-size: 20px;
+    font-weight: 500;
+    line-height: 1.2;
+    color: var(--color-ink-dark);
+    margin-bottom: 12px;
+  }
+
+  .ap-value-desc {
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 1.45;
+    color: var(--color-ink-dark);
+  }
+
+  /* 4. Our Vision (2e5d8fc) */
+  .ap-vision {
+    margin-bottom: 108px;
+  }
+
+  .ap-vision-card {
+    position: relative;
+    background-color: var(--color-brand-green);
+    min-height: 692px;
+    padding: 200px 40px 80px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    color: var(--color-surface-white);
+  }
+
+  .ap-vis-sparkle {
+    position: absolute;
+    top: 150px;
+    font-size: 27px;
+    line-height: 1;
+    color: var(--color-accent-lime);
+    pointer-events: none;
+  }
+
+  .ap-vis-sparkle-left {
+    left: 20px;
+  }
+
+  .ap-vis-sparkle-left .vt-icon {
+    transform: rotate(-134deg);
+  }
+
+  .ap-vis-sparkle-right {
+    right: 20px;
+  }
+
+  .ap-vis-sparkle-right .vt-icon {
+    transform: rotate(-46deg);
+  }
+
+  .ap-vision-inner {
+    max-width: 780px;
+    margin-inline: auto;
+  }
+
+  .ap-vision-eyebrow {
+    display: block;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--color-surface-white);
+    margin-bottom: 18px;
+  }
+
+  .ap-vision-title {
+    max-width: 650px;
+    margin: 0 auto 28px;
+    font-size: var(--text-h2);
+    font-weight: 500;
+    line-height: 1.2;
+    color: var(--color-surface-white);
+  }
+
+  .ap-vision-desc {
+    font-size: 15px;
+    font-weight: 400;
+    line-height: 1.55;
+    color: rgba(255, 255, 255, 0.92);
+    margin-bottom: 36px;
+  }
+
+  /* 5. Our Mission (90e870d) */
+  .ap-mission {
+    margin-bottom: 108px;
+  }
+
+  .ap-mission-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    align-items: stretch;
+  }
+
+  .ap-mission-card {
+    position: relative;
+    background-color: var(--color-surface-cream);
+    border-radius: 16px;
+    padding: 60px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .ap-mission-sparkle {
+    position: absolute;
+    top: 24px;
+    right: 24px;
+    font-size: 27px;
+    line-height: 1;
+    color: var(--color-brand-green);
+    pointer-events: none;
+  }
+
+  .ap-mission-sparkle .vt-icon {
+    transform: rotate(-46deg);
+  }
+
+  .ap-mission-title {
+    margin-bottom: 24px;
+  }
+
+  .ap-mission-paragraphs {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .ap-mission-photo {
+    min-height: 573px;
+    border-radius: 16px;
+    background-size: cover;
+    background-position: center center;
+  }
+
+  /* 6. Our Team (b5d7c11) */
+  .ap-team {
+    margin-bottom: 108px;
+  }
+
+  .ap-team-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 48px;
+    margin-bottom: 52px;
+  }
+
+  .ap-team-title {
+    max-width: 450px;
+  }
+
+  .ap-team-desc {
+    max-width: 560px;
+  }
+
+  .ap-team-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+  }
+
+  .ap-team-card {
+    background-color: var(--color-surface-cream);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    transition: background-color 0.35s ease;
+  }
+
+  .ap-team-card:hover {
+    background-color: var(--color-brand-green);
+  }
+
+  .ap-team-photo-wrap {
+    width: 100%;
+    height: 339px;
+    overflow: hidden;
+  }
+
+  .ap-team-photo-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top center;
+    transition: transform 0.55s var(--ease-out);
+  }
+
+  .ap-team-card:hover .ap-team-photo-wrap img {
+    transform: scale(1.05);
+  }
+
+  .ap-team-meta {
+    padding: 28px 20px 30px;
+    text-align: center;
+  }
+
+  .ap-team-name {
+    font-size: 20px;
+    font-weight: 500;
+    line-height: 1.2;
+    color: var(--color-ink-dark);
+    margin-bottom: 6px;
+    transition: color 0.3s ease;
+  }
+
+  .ap-team-role {
+    display: block;
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--color-ink-dark);
+    opacity: 0.85;
+    transition: color 0.3s ease;
+  }
+
+  .ap-team-card:hover .ap-team-name,
+  .ap-team-card:hover .ap-team-role {
+    color: var(--color-surface-cream);
+  }
+
+  /* 7. Bottom Parallax CTA (eeeb443) */
+  .ap-bottom-cta {
+    margin-bottom: 108px;
+  }
+
+  .ap-bottom-title {
+    max-width: 650px;
+    margin: 0 auto 44px;
+    text-align: center;
+  }
+
+  .ap-parallax-card {
+    position: relative;
+    min-height: 660px;
+    border-radius: 26px;
+    overflow: hidden;
+    padding: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .ap-parallax-bg {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 130%;
+    background-size: cover;
+    background-position: center center;
+    transform: translateY(var(--ap-y, -86px));
+    transition: transform 1s cubic-bezier(0, 0.33, 0.07, 1.03), opacity 1s cubic-bezier(0, 0.33, 0.07, 1.03);
+    will-change: transform;
+  }
+
+  /* 3-Layer Concentric Flower CTA (Identical to Homepage EfficiencySection) */
+  .flower-cta-badge {
+    position: relative;
+    z-index: 3;
+    width: 280px;
+    height: 280px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+
+  .fl-layer {
+    position: absolute;
+    -webkit-mask-image: var(--flower-mask);
+    mask-image: var(--flower-mask);
+    -webkit-mask-size: contain;
+    mask-size: contain;
+    -webkit-mask-position: center center;
+    mask-position: center center;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    transition: transform 0.45s var(--ease-out);
+  }
+
+  .fl-outer { width: 280px; height: 278px; background-color: var(--color-brand-green); z-index: 1; }
+  .fl-mid { width: 240px; height: 240px; background-color: var(--color-accent-lime); z-index: 2; }
+  .fl-inner { width: 206px; height: 206px; background-color: var(--color-surface-cream); z-index: 3; }
+
+  .flower-cta-badge:hover .fl-outer { transform: scale(1.04); }
+  .flower-cta-badge:hover .fl-mid { transform: scale(1.02); }
+
+  .flower-cta-label {
+    position: relative;
+    z-index: 4;
+    width: 150px;
+    margin-top: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    color: var(--color-black);
+    text-align: center;
+    font-size: 20px;
+    font-weight: 500;
+    line-height: 24px;
+  }
+
+  .flower-cta-badge:hover .vamtam-btn-text { transform: translate(0px, -101%); }
+  .flower-cta-badge:hover .vamtam-btn-text-abs { transform: translate(0px, 0%); }
+
+  .eff-down-arrow {
+    font-size: 20px;
+    color: var(--color-black);
+    transition: transform 0.35s var(--ease-out);
+  }
+
+  .flower-cta-badge:hover .eff-down-arrow { transform: translateY(3px); }
+
+  /* Entrance Animations */
+  .anim-in {
+    animation: apFadeUp 0.75s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .reveal-sec .anim-fade,
+  .reveal-sec .anim-zoom,
+  .reveal-sec .anim-slide-up {
+    opacity: 0;
+  }
+
+  .reveal-sec.is-visible .anim-fade { animation: apFade 0.75s ease both; }
+  .reveal-sec.is-visible .anim-zoom { animation: apZoom 0.75s cubic-bezier(0.22, 1, 0.36, 1) both; }
+  .reveal-sec.is-visible .anim-slide-up { animation: apFadeUp 0.75s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+  .anim-d50 { animation-delay: 50ms !important; }
+  .anim-d100 { animation-delay: 100ms !important; }
+  .anim-d150 { animation-delay: 150ms !important; }
+
+  @keyframes apFade {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  @keyframes apZoom {
+    from { opacity: 0; transform: scale(0.3); }
+    to { opacity: 1; transform: scale(1); }
+  }
+
+  @keyframes apFadeUp {
+    from { opacity: 0; transform: translate3d(0, 36px, 0); }
+    to { opacity: 1; transform: translate3d(0, 0, 0); }
+  }
+
+  @media (max-width: 1024px) {
+    .ap-who-grid {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 36px;
+    }
+
+    .ap-who-text,
+    .ap-who-media {
+      width: 100%;
+    }
+
+    .ap-values-grid,
+    .ap-team-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .ap-mission-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .ap-mission-photo {
+      min-height: 420px;
+    }
+
+    .ap-team-header {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 18px;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .ap-hero-photo {
+      height: 280px;
+    }
+
+    .ap-trust,
+    .ap-who,
+    .ap-values,
+    .ap-vision,
+    .ap-mission,
+    .ap-team,
+    .ap-bottom-cta {
+      margin-bottom: 64px;
+    }
+
+    .ap-who-sparkle,
+    .ap-vis-sparkle {
+      display: none;
+    }
+
+    .ap-who-photo {
+      height: 280px;
+    }
+
+    .ap-values-grid,
+    .ap-team-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .ap-vision-card {
+      padding: 150px 24px 56px;
+      min-height: auto;
+    }
+
+    .ap-mission-card {
+      padding: 36px 24px;
+    }
+
+    .ap-parallax-card {
+      min-height: 360px;
+    }
+
+    .ap-parallax-bg {
+      height: 100%;
+    }
+
+    .flower-cta-badge { width: 248px; height: 248px; }
+    .fl-outer { width: 248px; height: 248px; }
+    .fl-mid { width: 210px; height: 210px; }
+    .fl-inner { width: 176px; height: 176px; }
+  }
+</style>

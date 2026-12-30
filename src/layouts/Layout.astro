@@ -1,0 +1,98 @@
+---
+import "../styles/global.css";
+import { siteData } from "../data/site";
+import FloatingContact from "../components/FloatingContact.astro";
+
+interface Props {
+  title?: string;
+  description?: string;
+  canonicalPath?: string;
+  ogImage?: string;
+  jsonLd?: Record<string, unknown>;
+}
+
+const {
+  title = siteData.brand.title,
+  description = siteData.brand.description,
+  canonicalPath,
+  ogImage = "/images/services/services-main-hero.jpg",
+  jsonLd,
+} = Astro.props;
+
+const baseUrl = siteData.brand.websiteUrl || "https://asafpeyzaj.com";
+const canonicalUrl = canonicalPath
+  ? `${baseUrl}${canonicalPath.startsWith("/") ? canonicalPath : `/${canonicalPath}`}`
+  : `${baseUrl}${Astro.url.pathname}`;
+const fullOgImage = ogImage.startsWith("http") ? ogImage : `${baseUrl}${ogImage}`;
+---
+
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta
+      name="robots"
+      content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1"
+    />
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="describedby" href="/llms.txt" type="text/plain" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="tr_TR" />
+    <meta property="og:site_name" content={siteData.brand.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={fullOgImage} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={fullOgImage} />
+    <link rel="icon" type="image/svg+xml" href={siteData.brand.favicon} />
+    <link
+      rel="preload"
+      as="image"
+      href={siteData.hero.image}
+      fetchpriority="high"
+    />
+    <!-- Local Bricolage Grotesque woff2 is primary in global.css; Google Fonts adds Latin-Ext / Turkish support -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..700&display=swap"
+      rel="stylesheet"
+    />
+    {jsonLd && (
+      <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+    )}
+  </head>
+  <body id="top">
+    <slot />
+    <FloatingContact />
+    <script>
+      // 1:1 VamTam Rolling Button Hover Animation on every .btn
+      document.querySelectorAll(".btn").forEach((btn) => {
+        if (btn.querySelector(".vamtam-btn-text-wrap")) return;
+        const textNode = Array.from(btn.childNodes).find(
+          (n) => (n.nodeType === Node.TEXT_NODE && n.textContent?.trim()) || (n.nodeType === Node.ELEMENT_NODE && (n as HTMLElement).tagName === "SPAN")
+        );
+        if (!textNode) return;
+        const label = textNode.textContent?.trim() || "";
+        if (!label) return;
+        const wrap = document.createElement("span");
+        wrap.className = "vamtam-btn-text-wrap";
+        const primary = document.createElement("span");
+        primary.className = "vamtam-btn-text";
+        primary.textContent = label;
+        const secondary = document.createElement("span");
+        secondary.className = "vamtam-btn-text-abs";
+        secondary.setAttribute("aria-hidden", "true");
+        secondary.textContent = label;
+        wrap.append(primary, secondary);
+        btn.replaceChild(wrap, textNode);
+      });
+    </script>
+  </body>
+</html>

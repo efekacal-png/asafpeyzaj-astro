@@ -1,0 +1,452 @@
+---
+import Layout from "../layouts/Layout.astro";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import { siteData } from "../data/site";
+import { projectsData } from "../data/projects";
+
+const { brand, newsletter } = siteData;
+const baseUrl = brand.websiteUrl || "https://asafpeyzaj.com";
+const categories = ["Tümü", ...projectsData.map((p) => p.category)];
+
+const projelerJsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "CollectionPage",
+      "@id": `${baseUrl}/projeler#webpage`,
+      url: `${baseUrl}/projeler`,
+      name: "Tamamlanan Peyzaj Projelerimiz — ASAF Peyzaj ve Tasarım",
+      description:
+        "ASAF Peyzaj ve Tasarım tarafından Ankara ve Türkiye genelinde hayata geçirilen havuzlu villa, kış bahçeli doğalistik bahçe, terakota yürüyüş parkuru ve kompakt şehir villası peyzaj projeleri.",
+      inLanguage: "tr-TR",
+    },
+    {
+      "@type": "ItemList",
+      itemListElement: projectsData.map((proj, idx) => ({
+        "@type": "ListItem",
+        position: idx + 1,
+        name: proj.title,
+        description: proj.summary,
+        url: `${baseUrl}/projeler/${proj.slug}`,
+      })),
+    },
+    {
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Anasayfa", item: `${baseUrl}/` },
+        { "@type": "ListItem", position: 2, name: "Projelerimiz", item: `${baseUrl}/projeler` },
+      ],
+    },
+  ],
+};
+---
+
+<Layout
+  title="Tamamlanan Peyzaj Projelerimiz — ASAF Peyzaj ve Tasarım"
+  description="Ankara Çankaya merkezli ASAF Peyzaj tarafından anahtar teslim tamamlanan 4 seçkin villa peyzajı projesi: havuz çevresi, anıt zeytinli kış bahçesi, terakota yürüyüş parkuru ve ahşap deck."
+  canonicalPath="/projeler"
+  ogImage={projectsData[0].coverImage}
+  jsonLd={projelerJsonLd}
+>
+  <Header />
+
+  <main id="top" class="gallery-page">
+    <!-- 1. Centered Hero -->
+    <section class="gal-hero">
+      <div class="container gal-hero-inner">
+        <span class="eyebrow gal-eyebrow">PROJELERİMİZ</span>
+        <h1 class="gal-hero-title">Gerçekleştirdiğimiz Seçkin Peyzaj Projeleri</h1>
+        <p class="gal-hero-sub">
+          Tasarımından altyapısına, sert zeminden bitkilendirme ve gece aydınlatmasına kadar anahtar teslim tamamladığımız gerçek uygulama projelerimizi teknik detayları ve fotoğraflarıyla inceleyin.
+        </p>
+
+        <div class="gal-filters" role="tablist" aria-label="Proje kategorileri">
+          {categories.map((cat, idx) => (
+            <button
+              type="button"
+              role="tab"
+              class:list={["gal-filter-btn", { "is-active": idx === 0 }]}
+              aria-selected={idx === 0 ? "true" : "false"}
+              data-gal-cat={cat}
+            >
+              {cat}
+            </button>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. 4 Real Projects 2x2 Grid -->
+    <section class="gal-showcase">
+      <div class="container">
+        <div class="gal-grid">
+          {projectsData.map((proj, idx) => (
+            <article class="gal-card" data-gal-item-cat={proj.category}>
+              <a
+                href={`/projeler/${proj.slug}`}
+                class="gal-card-media"
+                aria-label={`${proj.title} projesini incele`}
+              >
+                <img
+                  src={proj.coverImage}
+                  alt={proj.title}
+                  width="640"
+                  height="426"
+                  loading={idx < 2 ? "eager" : "lazy"}
+                  decoding="async"
+                />
+                <span class="gal-photo-badge">{proj.photos.length} Fotoğraf · {proj.areaSize}</span>
+              </a>
+
+              <div class="gal-card-body">
+                <div class="gal-card-top">
+                  <span class="gal-card-cat">{proj.category}</span>
+                  <span class="gal-card-loc">{proj.location} · {proj.duration}</span>
+                </div>
+                <h2 class="gal-card-title">
+                  <a href={`/projeler/${proj.slug}`}>{proj.title}</a>
+                </h2>
+                <p class="gal-card-desc">{proj.summary}</p>
+                <div class="gal-card-footer">
+                  <a href={`/projeler/${proj.slug}`} class="gal-detail-link">
+                    Vaka Detayını &amp; Fotoğrafları İncele <span aria-hidden="true">→</span>
+                  </a>
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Newsletter Bar -->
+    <section class="gal-newsletter">
+      <div class="container">
+        <div class="gal-nl-bar">
+          <h3 class="gal-nl-title">
+            <span>{newsletter.titleStart}</span><img
+              src={brand.flowerSvg}
+              alt="o"
+              width="22"
+              height="22"
+              class="gal-nl-flower"
+            /><span>{newsletter.titleEnd}</span>
+          </h3>
+
+          <form class="gal-nl-form" id="gal-nl-form">
+            <input
+              type="email"
+              name="email"
+              placeholder={newsletter.placeholder}
+              aria-label="E-posta adresi"
+              required
+            />
+            <button type="submit" class="btn btn-lime">
+              {newsletter.buttonLabel}
+            </button>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <Footer />
+</Layout>
+
+<script is:inline>
+  (function () {
+    const btns = Array.from(document.querySelectorAll("[data-gal-cat]"));
+    const cards = Array.from(document.querySelectorAll("[data-gal-item-cat]"));
+    btns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const cat = btn.getAttribute("data-gal-cat") || "Tümü";
+        btns.forEach((b) => {
+          const active = b === btn;
+          b.classList.toggle("is-active", active);
+          b.setAttribute("aria-selected", active ? "true" : "false");
+        });
+        cards.forEach((c) => {
+          const match = cat === "Tümü" || c.getAttribute("data-gal-item-cat") === cat;
+          c.style.display = match ? "" : "none";
+        });
+      });
+    });
+
+    const nlForm = document.getElementById("gal-nl-form");
+    nlForm?.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const btn = nlForm.querySelector("button");
+      if (btn) btn.textContent = "Abone Olundu ✓";
+      nlForm.reset();
+    });
+  })();
+</script>
+
+<style is:inline>
+  .gallery-page {
+    background-color: var(--color-surface-white);
+    overflow-x: clip;
+  }
+
+  .gal-hero {
+    padding: 56px 0 40px;
+    text-align: center;
+  }
+
+  .gal-hero-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .gal-hero-title {
+    margin: 12px 0 16px;
+    font-size: clamp(32px, 4.2vw, 54px);
+    line-height: 1.08;
+    font-weight: 500;
+    color: var(--color-ink-dark);
+    max-width: 820px;
+  }
+
+  .gal-hero-sub {
+    max-width: 680px;
+    font-size: 16.5px;
+    line-height: 1.6;
+    color: var(--color-ink-body);
+    margin: 0 0 28px;
+  }
+
+  .gal-filters {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .gal-filter-btn {
+    padding: 10px 18px;
+    border-radius: 999px;
+    border: 1px solid rgba(28, 54, 39, 0.16);
+    background-color: #ffffff;
+    color: var(--color-brand-green);
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+  }
+
+  .gal-filter-btn:hover,
+  .gal-filter-btn.is-active {
+    background-color: var(--color-brand-green);
+    color: var(--color-accent-lime);
+    border-color: var(--color-brand-green);
+  }
+
+  .gal-showcase {
+    padding: 16px 0 88px;
+  }
+
+  .gal-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 40px 32px;
+  }
+
+  .gal-card {
+    display: flex;
+    flex-direction: column;
+    background-color: var(--color-surface-cream);
+    border-radius: 26px;
+    overflow: hidden;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+  }
+
+  .gal-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 18px 40px rgba(28, 54, 39, 0.08);
+  }
+
+  .gal-card-media {
+    position: relative;
+    display: block;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+  }
+
+  .gal-card-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .gal-card:hover .gal-card-media img {
+    transform: scale(1.04);
+  }
+
+  .gal-photo-badge {
+    position: absolute;
+    bottom: 16px;
+    right: 16px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: rgba(28, 54, 39, 0.88);
+    color: var(--color-accent-lime);
+    font-size: 12px;
+    font-weight: 600;
+    backdrop-filter: blur(6px);
+  }
+
+  .gal-card-body {
+    padding: 26px 28px 28px;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+  }
+
+  .gal-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 10px;
+  }
+
+  .gal-card-cat {
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-brand-green);
+  }
+
+  .gal-card-loc {
+    font-size: 12.5px;
+    color: #5b6a60;
+  }
+
+  .gal-card-title {
+    margin: 0 0 10px;
+    font-size: 23px;
+    line-height: 1.25;
+    font-weight: 500;
+    color: var(--color-ink-dark);
+  }
+
+  .gal-card-title a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .gal-card-desc {
+    margin: 0 0 20px;
+    font-size: 15px;
+    line-height: 1.6;
+    color: #39483e;
+    flex: 1;
+  }
+
+  .gal-detail-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 14.5px;
+    font-weight: 600;
+    color: var(--color-brand-green);
+    text-decoration: none;
+  }
+
+  .gal-detail-link:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .gal-newsletter {
+    padding-bottom: 72px;
+  }
+
+  .gal-nl-bar {
+    background-color: var(--color-surface-cream);
+    border-radius: 28px;
+    padding: 36px 44px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    flex-wrap: wrap;
+  }
+
+  .gal-nl-title {
+    margin: 0;
+    font-size: 28px;
+    font-weight: 500;
+    color: var(--color-ink-dark);
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .gal-nl-form {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    flex: 1;
+    max-width: 460px;
+    justify-content: flex-end;
+  }
+
+  .gal-nl-form input {
+    flex: 1;
+    min-width: 220px;
+    padding: 14px 18px;
+    border-radius: 999px;
+    border: 1px solid rgba(28, 54, 39, 0.16);
+    background: #ffffff;
+    font-family: inherit;
+    font-size: 14.5px;
+  }
+
+  @media (max-width: 900px) {
+    .gal-hero {
+      padding: 36px 0 28px;
+    }
+    .gal-hero-title {
+      font-size: 30px;
+    }
+    .gal-filter-btn {
+      padding: 8px 13px;
+      font-size: 11.5px;
+    }
+    .gal-grid {
+      grid-template-columns: 1fr;
+      gap: 24px;
+    }
+    .gal-card-body {
+      padding: 20px 18px 22px;
+    }
+    .gal-card-title {
+      font-size: 20px;
+    }
+    .gal-nl-bar {
+      padding: 24px 18px;
+    }
+    .gal-nl-title {
+      font-size: 22px;
+    }
+    .gal-nl-form {
+      width: 100%;
+      max-width: 100%;
+      flex-direction: column;
+    }
+    .gal-nl-form input {
+      width: 100%;
+      min-width: 0;
+    }
+    .gal-nl-form button {
+      width: 100%;
+    }
+  }
+</style>

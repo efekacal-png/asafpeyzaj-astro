@@ -1,0 +1,392 @@
+---
+import { siteData } from "../data/site";
+const { advantages, brand } = siteData;
+---
+
+<section class="advantages-section" id="advantages">
+  <div class="container">
+    <div class="advantages-header">
+      <span class="eyebrow anim-fade">{advantages.eyebrow}</span>
+      <h2 class="section-title adv-heading anim-fade anim-d50">{advantages.title}</h2>
+    </div>
+
+    <div class="advantages-row">
+      <!-- Left Column (d14a4cc): 3 right-aligned items (width: 85% = 259px) -->
+      <div class="advantages-col advantages-col-left">
+        {advantages.leftItems.map((item, idx) => (
+          <div class={`adv-item anim-slide-up anim-d${idx * 50}`}>
+            <h3 class="adv-title">{item.title}</h3>
+            <p class="adv-desc">{item.description}</p>
+          </div>
+        ))}
+      </div>
+
+      <!-- Center Column (a89e0a6): 630x630 Rotating Flower + 470x470 Frosted Ring + 6 Flowers & 6 Lines -->
+      <div class="advantages-center" id="adv-center">
+        <div
+          class="adv-flower-mask"
+          id="adv-rotating-flower"
+          style={`--flower-mask: url('${brand.flowerSvg}')`}
+          aria-hidden="true"
+        ></div>
+
+        <div class="center-photo-ring">
+          <div class="center-photo-circle">
+            <img
+              src={advantages.centerImage}
+              alt="Landscape specialist trimming hedge"
+              width="420"
+              height="420"
+            />
+          </div>
+
+          <!-- 6 Native VamTam Flower Icons (\e907) + 6 Lime 1px Connector Lines (Exact post-18.css coords) -->
+          <span class="adv-fl fl-tl" aria-hidden="true"><i class="vt-icon">&#xe907;</i></span>
+          <span class="adv-ln ln-tl" aria-hidden="true"></span>
+
+          <span class="adv-fl fl-tr" aria-hidden="true"><i class="vt-icon">&#xe907;</i></span>
+          <span class="adv-ln ln-tr" aria-hidden="true"></span>
+
+          <span class="adv-fl fl-ml" aria-hidden="true"><i class="vt-icon">&#xe907;</i></span>
+          <span class="adv-ln ln-ml" aria-hidden="true"></span>
+
+          <span class="adv-fl fl-mr" aria-hidden="true"><i class="vt-icon">&#xe907;</i></span>
+          <span class="adv-ln ln-mr" aria-hidden="true"></span>
+
+          <span class="adv-fl fl-bl" aria-hidden="true"><i class="vt-icon">&#xe907;</i></span>
+          <span class="adv-ln ln-bl" aria-hidden="true"></span>
+
+          <span class="adv-fl fl-br" aria-hidden="true"><i class="vt-icon">&#xe907;</i></span>
+          <span class="adv-ln ln-br" aria-hidden="true"></span>
+        </div>
+      </div>
+
+      <!-- Right Column (e9c3bd3): 3 left-aligned items (width: 85% = 259px) -->
+      <div class="advantages-col advantages-col-right">
+        {advantages.rightItems.map((item, idx) => (
+          <div class={`adv-item anim-slide-up anim-d${idx * 50}`}>
+            <h3 class="adv-title">{item.title}</h3>
+            <p class="adv-desc">{item.description}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+
+    <div class="advantages-footer">
+      <a href={advantages.cta.href} class="btn btn-green">
+        {advantages.cta.label}
+      </a>
+    </div>
+  </div>
+</section>
+
+<script>
+  const advSec = document.getElementById("advantages");
+  const advCenter = document.getElementById("adv-center");
+  const advFlower = document.getElementById("adv-rotating-flower");
+
+  if (advSec) {
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            advSec.classList.add("is-visible");
+            io.unobserve(advSec);
+          }
+        });
+      },
+      { threshold: 0.1 }
+    );
+    io.observe(advSec);
+  }
+
+  // 1:1 Elementor Motion FX: rotateZ (speed: 1, range 0% -> 100%, -50deg -> +50deg)
+  if (advCenter && advFlower) {
+    const updateRotate = () => {
+      if (window.innerWidth < 768) {
+        advFlower.style.setProperty("--rotateZ", "0deg");
+        return;
+      }
+      const rect = advCenter.getBoundingClientRect();
+      const vh = window.innerHeight;
+      const pct = Math.min(Math.max(((vh - rect.top) / (vh + rect.height)) * 100, 0), 100);
+      const angle = pct - 50;
+      advFlower.style.setProperty("--rotateZ", `${angle.toFixed(2)}deg`);
+    };
+    window.addEventListener("scroll", updateRotate, { passive: true });
+    window.addEventListener("resize", updateRotate, { passive: true });
+    updateRotate();
+  }
+</script>
+
+<style>
+  .advantages-section {
+    margin-bottom: 126px;
+    padding: 0;
+  }
+
+  .advantages-header {
+    text-align: center;
+    margin-bottom: 72px;
+  }
+
+  .adv-heading {
+    max-width: 650px;
+    margin-inline: auto;
+  }
+
+  .advantages-row {
+    display: flex;
+    flex-direction: row;
+    gap: 20px;
+    align-items: stretch;
+    margin-bottom: 54px;
+  }
+
+  .advantages-col {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .advantages-col-left {
+    align-items: flex-start;
+  }
+
+  .advantages-col-right {
+    align-items: flex-end;
+  }
+
+  .adv-item {
+    width: 85%;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding: 0;
+    border: 0;
+  }
+
+  .advantages-col-left .adv-item {
+    text-align: right;
+  }
+
+  .advantages-col-right .adv-item {
+    text-align: left;
+  }
+
+  .adv-title {
+    font-size: 20px;
+    font-weight: 500;
+    line-height: 1.2;
+    color: var(--color-brand-green);
+  }
+
+  .adv-desc {
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 1.4;
+    color: var(--color-ink-dark);
+  }
+
+  /* Center 630x630 Flower + 470x470 Frosted Ring (a89e0a6) */
+  .advantages-center {
+    position: relative;
+    width: 630px;
+    min-height: 630px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .adv-flower-mask {
+    width: 630px;
+    height: 630px;
+    background-color: var(--color-accent-lime);
+    -webkit-mask-image: var(--flower-mask);
+    mask-image: var(--flower-mask);
+    -webkit-mask-size: contain;
+    mask-size: contain;
+    -webkit-mask-position: center center;
+    mask-position: center center;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    transform-origin: center center;
+    transform: rotateZ(var(--rotateZ, -20deg));
+    transition: transform 100ms linear;
+    will-change: transform;
+  }
+
+  .center-photo-ring {
+    position: absolute;
+    width: 470px;
+    height: 470px;
+    padding: 25px;
+    border-radius: 100%;
+    background-color: rgba(255, 255, 255, 0.6);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 2;
+  }
+
+  .center-photo-circle {
+    width: 420px;
+    height: 420px;
+    border-radius: 100%;
+    overflow: hidden;
+  }
+
+  .center-photo-circle img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 100%;
+  }
+
+  /* 6 Native VamTam Flower Icons (\e907) + 6 Lime 1px Connector Lines */
+  .adv-fl {
+    position: absolute;
+    font-size: 20px;
+    line-height: 1;
+    color: var(--color-brand-green);
+    pointer-events: none;
+    z-index: 4;
+  }
+
+  .fl-tl { left: 30px; top: 20px; }
+  .fl-tr { right: 20px; top: 30px; }
+  .fl-ml { left: -60px; top: 220px; }
+  .fl-mr { right: -60px; top: 230px; }
+  .fl-bl { left: 20px; top: 420px; }
+  .fl-br { right: 30px; top: 430px; }
+
+  .adv-ln {
+    position: absolute;
+    height: 1px;
+    background-color: var(--color-accent-lime);
+    transform-origin: center center;
+    pointer-events: none;
+    z-index: 3;
+  }
+
+  .ln-tl { width: 100px; left: -90px; top: -30px; transform: rotateZ(-150deg); }
+  .ln-tr { width: 100px; right: -100px; top: -15px; transform: rotateZ(150deg); }
+  .ln-ml { width: 30px; left: -120px; top: 225px; }
+  .ln-mr { width: 30px; right: -115px; top: 243px; }
+  .ln-bl { width: 100px; left: -97px; top: 490px; transform: rotateZ(150deg); }
+  .ln-br { width: 100px; right: -85px; top: 500px; transform: rotateZ(-150deg); }
+
+  .advantages-footer {
+    text-align: center;
+  }
+
+  /* Entrance Animations */
+  .anim-fade,
+  .anim-slide-up {
+    opacity: 0;
+  }
+
+  .advantages-section.is-visible .anim-fade {
+    animation: advFadeIn 0.75s ease both;
+  }
+
+  .advantages-section.is-visible .anim-slide-up {
+    animation: advSlideInUp 0.75s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .advantages-section.is-visible .anim-d50 { animation-delay: 50ms; }
+  .advantages-section.is-visible .anim-d100 { animation-delay: 100ms; }
+
+  @keyframes advFadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  @keyframes advSlideInUp {
+    from { opacity: 0; transform: translate3d(0, 36px, 0); }
+    to { opacity: 1; transform: translate3d(0, 0, 0); }
+  }
+
+  @media (max-width: 1120px) {
+    .advantages-section {
+      margin-bottom: 64px;
+    }
+
+    .advantages-header {
+      margin-bottom: 36px;
+    }
+
+    .adv-ln,
+    .adv-fl {
+      display: none;
+    }
+
+    .advantages-row {
+      flex-direction: column;
+      align-items: center;
+      gap: 28px;
+      margin-bottom: 28px;
+    }
+
+    .advantages-center {
+      order: -1;
+      width: 360px;
+      min-height: 360px;
+    }
+
+    .adv-flower-mask {
+      width: 360px;
+      height: 360px;
+    }
+
+    .center-photo-ring {
+      width: 270px;
+      height: 270px;
+      padding: 20px;
+    }
+
+    .center-photo-circle {
+      width: 100%;
+      height: 100%;
+    }
+
+    .advantages-col {
+      width: 100%;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .adv-item {
+      width: 90%;
+      text-align: center !important;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .advantages-center {
+      width: 300px;
+      min-height: 300px;
+    }
+
+    .adv-flower-mask {
+      width: 300px;
+      height: 300px;
+    }
+
+    .center-photo-ring {
+      width: 240px;
+      height: 240px;
+      padding: 20px;
+    }
+
+    .adv-item {
+      width: 100%;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--color-border-light);
+    }
+  }
+</style>

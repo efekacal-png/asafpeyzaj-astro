@@ -1,0 +1,368 @@
+---
+import { siteData } from "../data/site";
+const { projects } = siteData;
+const itemCount = projects.items.length;
+const beltItems = [
+  ...projects.items.map((item) => ({ ...item, clone: false })),
+  ...projects.items.map((item) => ({ ...item, clone: true })),
+];
+---
+
+<section class="projects-section" id="projects">
+  <div class="container">
+    <div class="projects-header">
+      <h2 class="section-title projects-title">{projects.title}</h2>
+      <a href={projects.cta.href} class="btn btn-lime projects-cta-desktop">
+        {projects.cta.label}
+      </a>
+    </div>
+  </div>
+
+  <div class="projects-carousel-wrap" id="projects-carousel-wrap">
+    <button type="button" class="carousel-nav carousel-prev" id="proj-prev" aria-label="Previous projects">
+      <i class="vt-icon">&#xe902;</i>
+    </button>
+
+    <div class="projects-viewport">
+      <div class="projects-belt" id="projects-belt" data-item-count={itemCount}>
+        {beltItems.map((project) => (
+          <article class="project-card" aria-hidden={project.clone ? "true" : undefined}>
+            <div class="card-sparkle sparkle-tr" aria-hidden="true">
+              <i class="vt-icon">&#xe905;</i>
+            </div>
+
+            <a
+              href={siteData.projectDetail.slug}
+              class="project-img-link"
+              tabindex={project.clone ? -1 : undefined}
+            >
+              <img
+                src={project.image}
+                alt={project.clone ? "" : project.title}
+                width="422"
+                height="314"
+              />
+            </a>
+
+            <div class="card-sparkle sparkle-bl" aria-hidden="true">
+              <i class="vt-icon">&#xe905;</i>
+            </div>
+
+            <div class="project-meta">
+              <h3 class="project-title">
+                <a href={siteData.projectDetail.slug} tabindex={project.clone ? -1 : undefined}>
+                  {project.title}
+                </a>
+              </h3>
+              <span class="project-cat">{project.category}</span>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+
+    <button type="button" class="carousel-nav carousel-next" id="proj-next" aria-label="Next projects">
+      <i class="vt-icon">&#xe903;</i>
+    </button>
+  </div>
+
+  <div class="container projects-cta-mobile-wrap">
+    <a href={projects.cta.href} class="btn btn-lime">
+      {projects.cta.label}
+    </a>
+  </div>
+</section>
+
+<script>
+  const wrap = document.getElementById("projects-carousel-wrap");
+  const belt = document.getElementById("projects-belt");
+  const prevBtn = document.getElementById("proj-prev");
+  const nextBtn = document.getElementById("proj-next");
+
+  if (wrap && belt) {
+    const count = Number(belt.getAttribute("data-item-count") || "6");
+    const cards = Array.from(belt.children) as HTMLElement[];
+
+    let cycleWidth = 0;
+    let cardStep = 442;
+    let offset = 0;
+    const baseSpeed = 0.42;
+    let speed = baseSpeed;
+    let targetSpeed = baseSpeed;
+    let impulse = 0;
+
+    const measure = () => {
+      if (cards.length > count) {
+        cycleWidth = cards[count].offsetLeft - cards[0].offsetLeft;
+      }
+      if (cards.length > 1) {
+        cardStep = cards[1].offsetLeft - cards[0].offsetLeft;
+      }
+    };
+
+    measure();
+    window.addEventListener("load", measure);
+    window.addEventListener("resize", measure, { passive: true });
+    if ("ResizeObserver" in window) {
+      new ResizeObserver(measure).observe(belt);
+    }
+
+    const pause = () => { targetSpeed = 0; };
+    const resume = () => { targetSpeed = baseSpeed; };
+
+    wrap.addEventListener("mouseenter", pause);
+    wrap.addEventListener("mouseleave", resume);
+    wrap.addEventListener("pointerenter", pause);
+    wrap.addEventListener("pointerleave", resume);
+    wrap.addEventListener("focusin", pause);
+    wrap.addEventListener("focusout", resume);
+
+    prevBtn?.addEventListener("click", () => {
+      impulse -= cardStep;
+    });
+    nextBtn?.addEventListener("click", () => {
+      impulse += cardStep;
+    });
+
+    const tick = () => {
+      speed += (targetSpeed - speed) * 0.06;
+      const stepDelta = impulse * 0.12;
+      impulse *= 0.88;
+      if (Math.abs(impulse) < 0.05) impulse = 0;
+
+      if (cycleWidth > 0) {
+        offset = ((offset + speed + stepDelta) % cycleWidth + cycleWidth) % cycleWidth;
+        belt.style.transform = `translate3d(${-offset.toFixed(2)}px, 0, 0)`;
+      }
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }
+</script>
+
+<style>
+  .projects-section {
+    margin-bottom: 126px;
+    padding-bottom: 0;
+  }
+
+  .projects-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+    margin-bottom: 20px;
+  }
+
+  .projects-title {
+    max-width: 450px;
+  }
+
+  .projects-carousel-wrap {
+    position: relative;
+    width: 100%;
+  }
+
+  .projects-viewport {
+    overflow: hidden;
+    width: 100%;
+    padding-block: 6px;
+  }
+
+  .projects-belt {
+    display: flex;
+    gap: 20px;
+    will-change: transform;
+    padding-left: 60px;
+  }
+
+  .project-card {
+    flex: 0 0 422px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* 1:1 Elementor-802 Hover Corner Flower Sparkles (\e905) */
+  .card-sparkle {
+    opacity: 0;
+    color: var(--color-brand-green);
+    font-size: 25px;
+    line-height: 1;
+    pointer-events: none;
+    transition: opacity 0.3s ease-in-out;
+  }
+
+  .sparkle-tr {
+    text-align: right;
+    height: 29px;
+    margin: 0 -18px -2px 20px;
+  }
+
+  .sparkle-tr .vt-icon {
+    transform: rotate(-37deg);
+  }
+
+  .sparkle-bl {
+    text-align: left;
+    height: 21px;
+    margin: -10px 0 0 -18px;
+  }
+
+  .sparkle-bl .vt-icon {
+    transform: rotate(137deg);
+  }
+
+  @media (hover: hover) and (min-width: 1025px) {
+    .project-card:hover .card-sparkle {
+      opacity: 1;
+    }
+  }
+
+  /* 1:1 Elementor-802 Floating Rounded Image (.elementor-animation-float) */
+  .project-img-link {
+    display: block;
+    width: 100%;
+    aspect-ratio: 422 / 314;
+  }
+
+  .project-img-link img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 16px;
+    transition: transform 0.3s ease-out;
+  }
+
+  .project-card:hover .project-img-link img {
+    transform: translateY(-8px);
+  }
+
+  /* 1:1 Elementor-802 Indented Caption Block (padding: 0 20px) */
+  .project-meta {
+    padding: 0 20px;
+    margin-top: -5px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .project-title {
+    font-size: 20px;
+    font-weight: 500;
+    line-height: 1.2;
+    color: var(--color-ink-dark);
+  }
+
+  .project-title a {
+    transition: color 0.3s ease;
+  }
+
+  .project-title a:hover {
+    color: var(--color-brand-green);
+  }
+
+  .project-cat {
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.3;
+    text-transform: uppercase;
+    color: var(--color-brand-green);
+  }
+
+  /* 1:1 60x60px Cream Prev/Next Arrows (b70eed9) */
+  .carousel-nav {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 4;
+    width: 60px;
+    height: 60px;
+    padding: 20px;
+    border-radius: 100%;
+    border: 0;
+    box-shadow: none;
+    background-color: var(--color-surface-cream);
+    color: var(--color-brand-green);
+    font-size: 20px;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background-color 0.3s ease, color 0.3s ease;
+  }
+
+  .carousel-nav:hover {
+    background-color: var(--color-brand-green);
+    color: var(--color-accent-lime);
+  }
+
+  .carousel-prev {
+    left: 20px;
+  }
+
+  .carousel-next {
+    right: 20px;
+  }
+
+  .projects-cta-mobile-wrap {
+    display: none;
+    margin-top: 28px;
+    text-align: center;
+  }
+
+  @media (max-width: 1024px) {
+    .card-sparkle {
+      display: none;
+    }
+
+    .project-meta {
+      margin-top: 14px;
+    }
+
+    .projects-belt {
+      padding-left: 24px;
+    }
+
+    .project-card {
+      flex: 0 0 340px;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .projects-section {
+      margin-bottom: 64px;
+    }
+
+    .projects-cta-desktop {
+      display: none;
+    }
+
+    .projects-cta-mobile-wrap {
+      display: block;
+    }
+
+    .projects-belt {
+      padding-left: 16px;
+    }
+
+    .project-card {
+      flex: 0 0 290px;
+    }
+
+    .carousel-nav {
+      width: 46px;
+      height: 46px;
+      padding: 12px;
+      font-size: 16px;
+    }
+
+    .carousel-prev {
+      left: 10px;
+    }
+
+    .carousel-next {
+      right: 10px;
+    }
+  }
+</style>

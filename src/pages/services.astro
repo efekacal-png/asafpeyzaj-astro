@@ -1,0 +1,1103 @@
+---
+import Layout from "../layouts/Layout.astro";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import { siteData } from "../data/site";
+
+const { servicesPage, brand } = siteData;
+const baseUrl = brand.websiteUrl || "https://asafpeyzaj.com";
+
+const servicesJsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "HomeAndConstructionBusiness",
+      "@id": `${baseUrl}/#organization`,
+      name: brand.name,
+      url: baseUrl,
+      telephone: brand.phone,
+      email: brand.email,
+      image: `${baseUrl}/images/services/services-main-hero.jpg`,
+      address: {
+        "@type": "PostalAddress",
+        streetAddress: "Alacaatlı Cd. No:22, Prof. Dr. Ahmet Taner Kışlalı",
+        addressLocality: "Çankaya",
+        addressRegion: "Ankara",
+        postalCode: "06810",
+        addressCountry: "TR",
+      },
+      geo: {
+        "@type": "GeoCoordinates",
+        latitude: 39.865725756809276,
+        longitude: 32.683866457523735,
+      },
+      openingHoursSpecification: [
+        {
+          "@type": "OpeningHoursSpecification",
+          dayOfWeek: [
+            "Monday",
+            "Tuesday",
+            "Wednesday",
+            "Thursday",
+            "Friday",
+            "Saturday",
+            "Sunday",
+          ],
+          opens: "08:00",
+          closes: "19:00",
+        },
+      ],
+      aggregateRating: {
+        "@type": "AggregateRating",
+        ratingValue: "4.3",
+        reviewCount: "35",
+        bestRating: "5",
+      },
+      areaServed: [
+        { "@type": "City", name: "Ankara" },
+        { "@type": "Country", name: "Türkiye" },
+      ],
+      sameAs: [brand.instagramUrl],
+    },
+    {
+      "@type": "CollectionPage",
+      "@id": `${baseUrl}/services#webpage`,
+      url: `${baseUrl}/services`,
+      name: servicesPage.seoTitle,
+      description: servicesPage.seoDescription,
+      inLanguage: "tr-TR",
+      isPartOf: { "@id": `${baseUrl}/#organization` },
+    },
+    {
+      "@type": "ItemList",
+      name: "ASAF Peyzaj ve Tasarım Hizmetleri",
+      itemListElement: servicesPage.gridSection.items.map((item, idx) => ({
+        "@type": "ListItem",
+        position: idx + 1,
+        name: item.title,
+        description: item.description,
+        url: `${baseUrl}${item.href}`,
+      })),
+    },
+    {
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Anasayfa", item: `${baseUrl}/` },
+        { "@type": "ListItem", position: 2, name: "Hizmetlerimiz", item: `${baseUrl}/services` },
+      ],
+    },
+  ],
+};
+---
+
+<Layout
+  title={servicesPage.seoTitle}
+  description={servicesPage.seoDescription}
+  canonicalPath="/services"
+  ogImage={servicesPage.hero.image}
+  jsonLd={servicesJsonLd}
+>
+  <Header />
+
+  <main class="services-page">
+    <!-- 0. Page Hero (SERVICES + Title + Scroll-Scale Banner Photo) -->
+    <section class="sp-hero">
+      <div class="container">
+        <div class="sp-hero-head">
+          <span class="eyebrow anim-in">{servicesPage.hero.eyebrow}</span>
+          <h1 class="sp-hero-title anim-in anim-d50">
+            {servicesPage.hero.title.split("\n").map((line, i) => (
+              <>
+                {i > 0 && <br />}
+                {line}
+              </>
+            ))}
+          </h1>
+        </div>
+
+        <div class="sp-hero-photo-wrap" id="sp-hero-wrap">
+          <div
+            class="sp-hero-photo"
+            id="sp-hero-photo"
+            style={`background-image: url('${servicesPage.hero.image}')`}
+            role="img"
+            aria-label="Asaf Peyzaj villa bahçesi ve havuz çevresi peyzaj uygulaması"
+          ></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1. What We Do + 3 Stats (81a6f73) -->
+    <section class="sp-what reveal-sec">
+      <div class="container">
+        <div class="sp-what-top">
+          <div class="sp-what-left">
+            <span class="eyebrow anim-fade">{servicesPage.whatWeDo.eyebrow}</span>
+            <h2 class="section-title sp-what-title anim-fade anim-d50">
+              {servicesPage.whatWeDo.title}
+            </h2>
+          </div>
+          <p class="sp-body-text sp-what-desc anim-slide-up">
+            {servicesPage.whatWeDo.description}
+          </p>
+        </div>
+
+        <div class="sp-stats-grid">
+          {servicesPage.whatWeDo.stats.map((st, idx) => (
+            <div class={`sp-stat-item anim-slide-up anim-d${idx * 50}`}>
+              <span class="sp-stat-icon" aria-hidden="true">
+                <i class="vt-icon">{st.glyph}</i>
+              </span>
+              <div>
+                <div class="sp-stat-val">{st.value}</div>
+                <div class="sp-stat-lbl">{st.label}</div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Why Choose Us Cream Block (b1f521a — Same 3-Col Arched Portrait + Leaf Parallax as Homepage Who We Are) -->
+    <section class="sp-why reveal-sec" id="sp-why">
+      <div class="container-wide">
+        <div class="sp-why-panel">
+          <div class="sp-why-grid">
+            <!-- Left -->
+            <div class="sp-why-left">
+              <span class="eyebrow anim-fade">{servicesPage.whyChoose.eyebrow}</span>
+              <h2 class="section-title sp-why-title anim-fade anim-d50">
+                {servicesPage.whyChoose.title}
+              </h2>
+            </div>
+
+            <!-- Center: Arched Portrait + Leaf Parallax -->
+            <div class="sp-why-center">
+              <div class="sp-leaf-wrap" aria-hidden="true">
+                <div class="sp-leaf-inner" id="sp-leaf-parallax">
+                  <img
+                    src={servicesPage.whyChoose.leafImage}
+                    alt=""
+                    width="350"
+                    height="403"
+                  />
+                </div>
+              </div>
+
+              <div class="sp-portrait-card vamtam-cp-top">
+                <div
+                  class="sp-portrait-photo"
+                  style={`background-image: url('${servicesPage.whyChoose.image}')`}
+                  role="img"
+                  aria-label="Asaf Peyzaj doğalistik bahçe ve bitkilendirme uygulaması"
+                ></div>
+                <div class="sp-portrait-cta-bar">
+                  <a href={servicesPage.whyChoose.cta.href} class="btn btn-white sp-portrait-btn">
+                    {servicesPage.whyChoose.cta.label}
+                  </a>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right: 4-Item Flower List -->
+            <div class="sp-why-right">
+              <ul class="sp-flower-list anim-slide-up">
+                {servicesPage.whyChoose.bullets.map((b) => (
+                  <li class="sp-flower-item">
+                    <span class="sp-flower-circle" aria-hidden="true">
+                      <i class="vt-icon">&#xe907;</i>
+                    </span>
+                    <span class="sp-flower-text">{b}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. All 8 Services Grid (5356c0f — Exact Homepage Service Cards in 4x2 Grid) -->
+    <section class="sp-services-grid-sec reveal-sec">
+      <div class="container">
+        <div class="sp-services-head">
+          <span class="eyebrow anim-fade">{servicesPage.gridSection.eyebrow}</span>
+          <h2 class="section-title anim-fade anim-d50">{servicesPage.gridSection.title}</h2>
+        </div>
+
+        <div class="sp-services-grid">
+          {servicesPage.gridSection.items.map((service) => (
+            <a href={service.href} class="service-card vamtam-cp-top">
+              <div class="service-card-top">
+                <span class="service-dots" aria-hidden="true">
+                  <i></i><i></i><i></i>
+                </span>
+                <h3 class="service-title">{service.title}</h3>
+                <p class="service-desc">{service.description}</p>
+              </div>
+
+              <div class="service-media">
+                <div
+                  class="service-masked-img"
+                  style={`--leaf-mask: url('${brand.leafMaskSvg}')`}
+                >
+                  <img
+                    src={service.image}
+                    alt={service.title}
+                    width="306"
+                    height="291"
+                  />
+                </div>
+                <span class="service-arrow" aria-hidden="true">
+                  <i class="vt-icon">&#xe903;</i>
+                </span>
+              </div>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Benefits (767f863 — 2-Col Cream Card + Photo with Call Badge) -->
+    <section class="sp-benefits reveal-sec">
+      <div class="container">
+        <div class="sp-benefits-grid">
+          <div class="sp-benefits-card">
+            <span class="sp-ben-sparkle anim-zoom" aria-hidden="true">
+              <i class="vt-icon">&#xe905;</i>
+            </span>
+            <span class="eyebrow anim-fade">{servicesPage.benefits.eyebrow}</span>
+            <h2 class="section-title sp-ben-title anim-fade anim-d50">
+              {servicesPage.benefits.title}
+            </h2>
+            <p class="sp-body-text sp-ben-intro anim-slide-up">
+              {servicesPage.benefits.intro}
+            </p>
+            <ul class="sp-flower-list anim-slide-up anim-d50">
+              {servicesPage.benefits.bullets.map((b) => (
+                <li class="sp-flower-item">
+                  <span class="sp-flower-circle" aria-hidden="true">
+                    <i class="vt-icon">&#xe907;</i>
+                  </span>
+                  <span class="sp-flower-text">{b}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div
+            class="sp-benefits-photo"
+            style={`background-image: url('${servicesPage.benefits.image}')`}
+            role="img"
+            aria-label="Asaf Peyzaj modern villa bahçesi adım taşı ve deck uygulaması"
+          >
+            <a href={brand.phoneHref} class="sp-call-pill anim-fade">
+              <span class="sp-call-flower">
+                <img src={brand.flowerSvg} alt="" width="60" height="60" class="anim-rotate" />
+                <svg class="sp-call-phone-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
+                </svg>
+              </span>
+              <span class="sp-call-meta">
+                <span class="sp-call-lbl">{servicesPage.benefits.callLabel}</span>
+                <span class="sp-call-num">{brand.phone}</span>
+              </span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Get an Estimate (8df9fab — Same Cream Top + Overlapping Parallax Photo as Homepage EfficiencySection) -->
+    <section class="sp-estimate reveal-sec">
+      <div class="container-wide">
+        <div class="sp-est-top">
+          <div class="sp-est-inner">
+            <div class="sp-est-head">
+              <span class="eyebrow anim-fade">{servicesPage.estimate.eyebrow}</span>
+              <h2 class="section-title sp-est-title anim-fade anim-d50">
+                {servicesPage.estimate.title}
+              </h2>
+            </div>
+
+            <div class="sp-est-notes">
+              <div class="sp-est-note sp-est-left">
+                <span class="sp-est-sparkle sp-est-sparkle-l anim-zoom" aria-hidden="true">
+                  <i class="vt-icon">&#xe905;</i>
+                </span>
+                <p class="sp-est-note-text">{servicesPage.estimate.leftNote}</p>
+              </div>
+              <div class="sp-est-note sp-est-right">
+                <p class="sp-est-note-text">{servicesPage.estimate.rightNote}</p>
+                <span class="sp-est-sparkle sp-est-sparkle-r anim-zoom" aria-hidden="true">
+                  <i class="vt-icon">&#xe905;</i>
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="sp-est-media" id="sp-est-media">
+          <div
+            class="sp-est-bg"
+            id="sp-est-bg"
+            style={`background-image: url('${servicesPage.estimate.image}')`}
+            aria-hidden="true"
+          ></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <Footer />
+</Layout>
+
+<script>
+  // Reveal observer
+  const revealSecs = document.querySelectorAll(".reveal-sec");
+  if (revealSecs.length) {
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+            io.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.01, rootMargin: "120px 0px 120px 0px" }
+    );
+    revealSecs.forEach((sec) => io.observe(sec));
+  }
+
+  // 1. Hero banner scroll-scale (in-out-in, start: 20%, end: 54%, speed: 4 -> up to 1.40)
+  const spHeroWrap = document.getElementById("sp-hero-wrap");
+  const spHeroPhoto = document.getElementById("sp-hero-photo");
+  if (spHeroWrap && spHeroPhoto) {
+    const updateHeroScale = () => {
+      if (window.innerWidth < 768) {
+        spHeroPhoto.style.setProperty("--scale", "1");
+        return;
+      }
+      const rect = spHeroWrap.getBoundingClientRect();
+      const vh = window.innerHeight;
+      const pct = ((vh - rect.top) / (vh + rect.height)) * 100;
+      let scale = 1;
+      if (pct < 20) scale = 1 + Math.min((20 - pct) / 20, 1) * 0.4;
+      else if (pct > 54) scale = 1 + Math.min((pct - 54) / 46, 1) * 0.4;
+      spHeroPhoto.style.setProperty("--scale", scale.toFixed(5));
+    };
+    window.addEventListener("scroll", updateHeroScale, { passive: true });
+    window.addEventListener("resize", updateHeroScale, { passive: true });
+    updateHeroScale();
+  }
+
+  // 2. Why Choose Us leaf parallax (range 10% -> 55%, +60px -> -20px)
+  const spWhy = document.getElementById("sp-why");
+  const spLeaf = document.getElementById("sp-leaf-parallax");
+  if (spWhy && spLeaf) {
+    const updateLeaf = () => {
+      const rect = spWhy.getBoundingClientRect();
+      const vh = window.innerHeight;
+      const pct = ((vh - rect.top) / (vh + rect.height)) * 100;
+      const t = Math.min(Math.max((pct - 10) / 45, 0), 1);
+      const y = 60 - t * 80;
+      spLeaf.style.setProperty("--leaf-y", `${y.toFixed(2)}px`);
+    };
+    window.addEventListener("scroll", updateLeaf, { passive: true });
+    window.addEventListener("resize", updateLeaf, { passive: true });
+    updateLeaf();
+  }
+
+  // 3. Bottom Get an Estimate photo parallax (height: 130%, speed: 3)
+  const estMedia = document.getElementById("sp-est-media");
+  const estBg = document.getElementById("sp-est-bg");
+  if (estMedia && estBg) {
+    const updateEst = () => {
+      if (window.innerWidth < 768) {
+        estBg.style.setProperty("--est-y", "0px");
+        return;
+      }
+      const rect = estMedia.getBoundingClientRect();
+      const vh = window.innerHeight;
+      const pct = Math.min(Math.max((vh - rect.top) / (vh + rect.height), 0), 1);
+      const y = -20 - pct * 160;
+      estBg.style.setProperty("--est-y", `${y.toFixed(2)}px`);
+    };
+    window.addEventListener("scroll", updateEst, { passive: true });
+    window.addEventListener("resize", updateEst, { passive: true });
+    updateEst();
+  }
+</script>
+
+<style>
+  .services-page {
+    padding-top: 32px;
+  }
+
+  .sp-body-text {
+    font-size: 16px;
+    font-weight: 400;
+    line-height: 1.5;
+    color: var(--color-ink-dark);
+  }
+
+  /* 0. Hero */
+  .sp-hero {
+    margin-bottom: 84px;
+  }
+
+  .sp-hero-head {
+    text-align: center;
+    max-width: 720px;
+    margin: 0 auto 44px;
+  }
+
+  .sp-hero-title {
+    font-size: var(--text-h1);
+    font-weight: 500;
+    line-height: 1.1;
+    color: var(--color-ink-dark);
+  }
+
+  .sp-hero-photo-wrap {
+    width: 100%;
+    border-radius: 26px;
+    overflow: hidden;
+  }
+
+  .sp-hero-photo {
+    width: 100%;
+    height: 490px;
+    background-size: cover;
+    background-position: center 55%;
+    --scale: 1;
+    transform: scale(var(--scale));
+    transform-origin: center center;
+    will-change: transform;
+    transition: transform 1s cubic-bezier(0, 0.33, 0.07, 1.03), opacity 1s cubic-bezier(0, 0.33, 0.07, 1.03);
+  }
+
+  /* 1. What We Do + Stats (81a6f73) */
+  .sp-what {
+    margin-bottom: 108px;
+  }
+
+  .sp-what-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 64px;
+    margin-bottom: 60px;
+  }
+
+  .sp-what-left {
+    width: 440px;
+    max-width: 100%;
+    flex-shrink: 0;
+  }
+
+  .sp-what-desc {
+    max-width: 620px;
+  }
+
+  .sp-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    padding-top: 36px;
+    border-top: 1px solid var(--color-border-light);
+  }
+
+  .sp-stat-item {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    padding-inline: 36px;
+  }
+
+  .sp-stat-item:first-child {
+    padding-left: 0;
+  }
+
+  .sp-stat-item:not(:last-child) {
+    border-right: 1px solid var(--color-border-light);
+  }
+
+  .sp-stat-icon {
+    font-size: 46px;
+    line-height: 1;
+    color: var(--color-brand-green);
+    flex-shrink: 0;
+  }
+
+  .sp-stat-val {
+    font-size: 40px;
+    font-weight: 500;
+    line-height: 1.1;
+    color: var(--color-ink-dark);
+    margin-bottom: 4px;
+  }
+
+  .sp-stat-lbl {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--color-ink-dark);
+    opacity: 0.85;
+  }
+
+  /* 2. Why Choose Us Cream Block (b1f521a) */
+  .sp-why {
+    margin-bottom: 108px;
+  }
+
+  .sp-why-panel {
+    background-color: var(--color-surface-cream);
+    border-radius: 24px;
+    padding: 80px 42px;
+  }
+
+  .sp-why-grid {
+    max-width: 1280px;
+    margin-inline: auto;
+    display: grid;
+    grid-template-columns: 379fr 395fr 379fr;
+    column-gap: 5%;
+    align-items: center;
+  }
+
+  .sp-why-left {
+    position: relative;
+    z-index: 3;
+    align-self: flex-start;
+    padding-top: 40px;
+  }
+
+  .sp-why-title {
+    max-width: 345px;
+  }
+
+  .sp-why-center {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .sp-leaf-wrap {
+    position: absolute;
+    left: -36%;
+    top: 15%;
+    width: 350px;
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  .sp-leaf-inner {
+    transform: rotateZ(-21deg) translateY(var(--leaf-y, 20px));
+    transition: transform 100ms linear;
+    will-change: transform;
+  }
+
+  .sp-leaf-inner img {
+    width: 100%;
+    height: auto;
+  }
+
+  .sp-portrait-card {
+    position: relative;
+    z-index: 2;
+    width: 310px;
+    max-width: 100%;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .sp-portrait-photo {
+    width: 100%;
+    min-height: 450px;
+    background-size: cover;
+    background-position: center center;
+  }
+
+  .sp-portrait-cta-bar {
+    background-color: var(--color-accent-lime);
+    padding: 30px;
+    display: flex;
+  }
+
+  .sp-portrait-btn {
+    width: 100%;
+  }
+
+  .sp-why-right {
+    position: relative;
+    z-index: 2;
+  }
+
+  /* Shared Flower List (Exact Who We Are Style) */
+  .sp-flower-list {
+    padding: 12px 0;
+    border-top: 1px solid var(--color-border-light);
+    border-bottom: 1px solid var(--color-border-light);
+  }
+
+  .sp-flower-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .sp-flower-item:not(:last-child) {
+    padding-bottom: 12.5px;
+    margin-bottom: 12.5px;
+    border-bottom: 1px solid var(--color-border-light);
+  }
+
+  .sp-flower-circle {
+    width: 36px;
+    height: 36px;
+    padding: 11px;
+    border-radius: 100%;
+    background-color: var(--color-accent-lime);
+    color: var(--color-brand-green);
+    font-size: 14px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .sp-flower-text {
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 1.4;
+    color: var(--color-ink-dark);
+  }
+
+  /* 3. All 8 Service Cards (5356c0f — Exact Homepage ServicesSection Cards) */
+  .sp-services-grid-sec {
+    margin-bottom: 108px;
+  }
+
+  .sp-services-head {
+    text-align: center;
+    max-width: 640px;
+    margin: 0 auto 48px;
+  }
+
+  .sp-services-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 40px 20px;
+  }
+
+  .service-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    background-color: var(--color-accent-lime);
+    padding: 58px 0 0;
+    text-align: center;
+    overflow: hidden;
+    transition: background-color 0.35s ease, transform 0.4s var(--ease-out);
+  }
+
+  .service-card:hover {
+    background-color: var(--color-brand-green);
+  }
+
+  .service-card-top {
+    padding: 0 28px;
+  }
+
+  .service-dots {
+    display: inline-flex;
+    flex-wrap: wrap;
+    width: 14px;
+    justify-content: center;
+    gap: 3px;
+    margin-bottom: 14px;
+  }
+
+  .service-dots i {
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background-color: var(--color-brand-green);
+    transition: background-color 0.3s ease;
+  }
+
+  .service-card:hover .service-dots i {
+    background-color: var(--color-accent-lime);
+  }
+
+  .service-title {
+    font-size: 32px;
+    font-weight: 500;
+    line-height: 1.2;
+    color: var(--color-ink-dark);
+    margin-bottom: 10px;
+    transition: color 0.3s ease;
+  }
+
+  .service-desc {
+    font-size: 14px;
+    line-height: 1.45;
+    color: var(--color-ink-dark);
+    margin-bottom: 22px;
+    transition: color 0.3s ease;
+  }
+
+  .service-card:hover .service-title,
+  .service-card:hover .service-desc {
+    color: var(--color-surface-cream);
+  }
+
+  .service-media {
+    position: relative;
+    margin-top: auto;
+    width: 100%;
+  }
+
+  .service-masked-img {
+    width: 100%;
+    aspect-ratio: 650 / 618;
+    -webkit-mask-image: var(--leaf-mask);
+    mask-image: var(--leaf-mask);
+    -webkit-mask-size: cover;
+    mask-size: cover;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    -webkit-mask-position: center top;
+    mask-position: center top;
+    overflow: hidden;
+  }
+
+  .service-masked-img img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.55s var(--ease-out);
+  }
+
+  .service-card:hover .service-masked-img img {
+    transform: scale(1.06);
+  }
+
+  .service-arrow {
+    position: absolute;
+    left: 50%;
+    bottom: 24px;
+    transform: translateX(-50%) translateY(8px);
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background-color: var(--color-brand-green);
+    color: var(--color-accent-lime);
+    font-size: 18px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transition: opacity 0.3s ease-in-out, transform 0.3s ease-in-out;
+  }
+
+  .service-card:hover .service-arrow {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* 4. Benefits (767f863) */
+  .sp-benefits {
+    margin-bottom: 108px;
+  }
+
+  .sp-benefits-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    align-items: stretch;
+  }
+
+  .sp-benefits-card {
+    position: relative;
+    background-color: var(--color-surface-cream);
+    border-radius: 16px;
+    padding: 60px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .sp-ben-sparkle {
+    position: absolute;
+    top: 24px;
+    right: 24px;
+    font-size: 27px;
+    line-height: 1;
+    color: var(--color-brand-green);
+    pointer-events: none;
+  }
+
+  .sp-ben-sparkle .vt-icon {
+    transform: rotate(-46deg);
+  }
+
+  .sp-ben-title {
+    margin-bottom: 20px;
+  }
+
+  .sp-ben-intro {
+    margin-bottom: 28px;
+  }
+
+  .sp-benefits-photo {
+    position: relative;
+    min-height: 603px;
+    border-radius: 16px;
+    background-size: cover;
+    background-position: center top;
+    display: flex;
+    align-items: flex-end;
+    padding: 28px;
+  }
+
+  .sp-call-pill {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    background-color: rgba(255, 255, 255, 0.88);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border-radius: 18px;
+    padding: 12px 24px 12px 58px;
+    color: var(--color-brand-green);
+    transition: transform 0.25s ease;
+  }
+
+  .sp-call-pill:hover {
+    transform: translateY(-2px);
+  }
+
+  .sp-call-flower {
+    position: absolute;
+    left: -12px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 60px;
+    height: 60px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .sp-call-phone-ico {
+    position: absolute;
+    color: var(--color-brand-green);
+  }
+
+  .sp-call-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .sp-call-lbl {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--color-ink-dark);
+  }
+
+  .sp-call-num {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--color-brand-green);
+  }
+
+  /* 5. Get an Estimate (8df9fab) */
+  .sp-estimate {
+    margin-bottom: 108px;
+  }
+
+  .sp-est-top {
+    background-color: var(--color-surface-cream);
+    border-radius: 24px 24px 0 0;
+    padding: 80px 30px 40px;
+  }
+
+  .sp-est-inner {
+    max-width: 1280px;
+    margin-inline: auto;
+  }
+
+  .sp-est-head {
+    text-align: center;
+  }
+
+  .sp-est-title {
+    max-width: 650px;
+    margin: 0 auto 40px;
+  }
+
+  .sp-est-notes {
+    display: flex;
+    align-items: stretch;
+  }
+
+  .sp-est-note {
+    width: 50%;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding-bottom: 20px;
+  }
+
+  .sp-est-left {
+    border-right: 1px solid var(--color-border-light);
+  }
+
+  .sp-est-right {
+    justify-content: flex-end;
+    text-align: right;
+  }
+
+  .sp-est-note-text {
+    max-width: 330px;
+    margin-top: 20px;
+    font-size: 20px;
+    font-weight: 500;
+    line-height: 24px;
+    color: var(--color-ink-dark);
+  }
+
+  .sp-est-sparkle {
+    font-size: 27px;
+    line-height: 1;
+    color: var(--color-accent-lime);
+    flex-shrink: 0;
+    pointer-events: none;
+  }
+
+  .sp-est-sparkle-l .vt-icon { transform: rotate(-134deg); }
+  .sp-est-sparkle-r .vt-icon { transform: rotate(-46deg); }
+
+  .sp-est-media {
+    position: relative;
+    z-index: 2;
+    margin-top: -20px;
+    min-height: 660px;
+    border-radius: 26px;
+    overflow: hidden;
+  }
+
+  .sp-est-bg {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 130%;
+    background-size: cover;
+    background-position: center center;
+    transform: translateY(var(--est-y, -86px));
+    transition: transform 1s cubic-bezier(0, 0.33, 0.07, 1.03), opacity 1s cubic-bezier(0, 0.33, 0.07, 1.03);
+    will-change: transform;
+  }
+
+  /* Entrance Animations */
+  .anim-in {
+    animation: spFadeUp 0.75s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .reveal-sec .anim-fade,
+  .reveal-sec .anim-zoom,
+  .reveal-sec .anim-slide-up,
+  .reveal-sec .anim-rotate {
+    opacity: 0;
+  }
+
+  .reveal-sec.is-visible .anim-fade { animation: spFade 0.75s ease both; }
+  .reveal-sec.is-visible .anim-zoom { animation: spZoom 0.75s cubic-bezier(0.22, 1, 0.36, 1) both; }
+  .reveal-sec.is-visible .anim-slide-up { animation: spFadeUp 0.75s cubic-bezier(0.22, 1, 0.36, 1) both; }
+  .reveal-sec.is-visible .anim-rotate { animation: spRotateIn 0.75s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+  .anim-d50 { animation-delay: 50ms !important; }
+  .anim-d100 { animation-delay: 100ms !important; }
+
+  @keyframes spFade { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes spZoom { from { opacity: 0; transform: scale(0.3); } to { opacity: 1; transform: scale(1); } }
+  @keyframes spFadeUp { from { opacity: 0; transform: translate3d(0, 36px, 0); } to { opacity: 1; transform: translate3d(0, 0, 0); } }
+  @keyframes spRotateIn { from { opacity: 0; transform: rotate3d(0, 0, 1, -200deg); } to { opacity: 1; transform: none; } }
+
+  @media (max-width: 1100px) {
+    .sp-services-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .sp-why-grid {
+      grid-template-columns: 1fr;
+      row-gap: 36px;
+    }
+
+    .sp-why-left { padding-top: 0; }
+    .sp-why-center { order: 3; }
+    .sp-why-right { order: 2; }
+  }
+
+  @media (max-width: 960px) {
+    .sp-what-top {
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .sp-stats-grid {
+      grid-template-columns: 1fr;
+      gap: 24px;
+    }
+
+    .sp-stat-item {
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 10px;
+      padding-inline: 0;
+      padding-bottom: 24px;
+      border-right: 0 !important;
+      border-bottom: 1px solid var(--color-border-light);
+    }
+
+    .sp-stat-item:last-child {
+      border-bottom: 0;
+      padding-bottom: 0;
+    }
+
+    .sp-benefits-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .sp-benefits-photo {
+      min-height: 440px;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .sp-hero-photo { height: 280px; }
+    .sp-what, .sp-why, .sp-services-grid-sec, .sp-benefits, .sp-estimate { margin-bottom: 64px; }
+    .sp-why-panel { padding: 48px 20px; }
+    .sp-leaf-wrap { display: none; }
+    .sp-services-grid { grid-template-columns: 1fr; gap: 24px; }
+    .sp-benefits-card { padding: 36px 24px; }
+    .sp-est-top { padding: 40px 20px 32px; }
+    .sp-est-notes { flex-direction: column; align-items: center; gap: 16px; }
+    .sp-est-note, .sp-est-left, .sp-est-right { width: 100%; border-right: 0; justify-content: center; text-align: center; padding-bottom: 0; }
+    .sp-est-note-text { max-width: 100%; margin-top: 0; font-size: 18px; }
+    .sp-est-sparkle { display: none; }
+    .sp-est-media { min-height: 360px; }
+    .sp-est-bg { height: 100%; }
+  }
+</style>

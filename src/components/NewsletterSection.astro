@@ -1,0 +1,116 @@
+---
+import { siteData } from "../data/site";
+const { newsletter, brand } = siteData;
+---
+
+<section class="newsletter-section" id="newsletter">
+  <div class="container">
+    <div class="newsletter-bar">
+      <h2 class="newsletter-title">
+        <span>{newsletter.titleStart}</span><img
+          src={brand.flowerSvg}
+          alt="o"
+          width="24"
+          height="24"
+          class="inline-flower"
+        /><span>{newsletter.titleEnd}</span>
+      </h2>
+
+      <form class="newsletter-form" id="newsletter-form">
+        <input
+          type="email"
+          name="email"
+          placeholder={newsletter.placeholder}
+          aria-label="E-posta adresi"
+          required
+        />
+        <button type="submit" class="btn btn-lime">
+          {newsletter.buttonLabel}
+        </button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<script>
+  const nlForm = document.getElementById("newsletter-form") as HTMLFormElement | null;
+  nlForm?.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const btn = nlForm.querySelector("button");
+    if (btn) btn.textContent = "Abone Olundu ✓";
+    nlForm.reset();
+  });
+</script>
+
+<style>
+  .newsletter-section {
+    padding-bottom: 40px;
+  }
+
+  .social-strip {
+    padding-bottom: 28px;
+    border-bottom: 1px solid var(--color-border-light);
+    margin-bottom: 36px;
+  }
+
+  .social-handle {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--color-ink-dark);
+  }
+
+  .newsletter-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 32px;
+    flex-wrap: wrap;
+  }
+
+  .newsletter-title {
+    display: inline-flex;
+    align-items: center;
+    font-size: var(--text-h3);
+    font-weight: 500;
+    line-height: 1.2;
+    color: var(--color-ink-dark);
+  }
+
+  .inline-flower {
+    display: inline-block;
+    width: 24px;
+    height: 24px;
+    margin-inline: 1px;
+    transform: translateY(1px);
+  }
+
+  .newsletter-form {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex: 1;
+    max-width: 520px;
+  }
+
+  .newsletter-form input {
+    flex: 1;
+    min-width: 0;
+    padding: 15px 16px;
+    border: 1px solid var(--color-border-light);
+    border-radius: var(--radius-btn);
+    font-size: 14px;
+    background-color: var(--color-surface-white);
+    outline: none;
+  }
+
+  .newsletter-form input:focus {
+    border-color: var(--color-brand-green);
+  }
+
+  @media (max-width: 640px) {
+    .newsletter-form {
+      width: 100%;
+      max-width: 100%;
+    }
+  }
+</style>

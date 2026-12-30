@@ -1,0 +1,24 @@
+# ASAF Peyzaj ve Tasarım — Apache / LiteSpeed 301 Redirects
+RewriteEngine On
+
+# Old WordPress Pages -> New Canonical URLs
+RewriteRule ^asaf-peyzaj-kurumsal/?$ /about-us [R=301,L]
+RewriteRule ^iletisim/?$ /contact-us [R=301,L]
+RewriteRule ^peyzaj-blog/?$ /blog [R=301,L]
+RewriteRule ^category/blog/?$ /blog [R=301,L]
+RewriteRule ^bitkiler/?$ /bitki-katalogu [R=301,L]
+
+# Old Service Pages -> New Service Pages
+RewriteRule ^3d-modelleme/?$ /services/peyzaj-tasarimi-ve-uygulama [R=301,L]
+RewriteRule ^bitkilendirme/?$ /services/bitkilendirme-ve-anit-agac [R=301,L]
+RewriteRule ^cim-ekimi-ve-rulo-cim-uygulama/?$ /services/rulo-cim-uygulamasi [R=301,L]
+RewriteRule ^sert-zemin-uygulamalari/?$ /services/yuruyus-yollari-ve-sert-zemin [R=301,L]
+RewriteRule ^otomatik-sulama-ve-drenaj/?$ /services/otomatik-sulama-sistemleri [R=301,L]
+
+# Old Blog Posts -> Relevant New Pages
+RewriteRule ^golbasinda-cim-ekimi-ile-yesil-manzaralar/?$ /blog/rulo-cim-mi-tohumlama-cim-mi-ankara-iklimi [R=301,L]
+RewriteRule ^dogayla-ic-ice-bir-bahce-cankayada-peyzaj/?$ /services/peyzaj-tasarimi-ve-uygulama [R=301,L]
+
+# Legacy Gallery -> Projeler
+RewriteRule ^gallery/?$ /projeler [R=301,L]
+RewriteRule ^gallery/(.+)/?$ /projeler/$1 [R=301,L]

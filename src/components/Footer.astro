@@ -1,0 +1,419 @@
+---
+import { siteData } from "../data/site";
+import { servicesData } from "../data/services";
+
+const { brand, footer } = siteData;
+const mapsUrl = "https://www.google.com/maps/dir/?api=1&destination=39.865725756809276,32.683866457523735";
+---
+
+<footer class="site-footer">
+  <div class="af-card">
+    <div class="container af-inner">
+        <!-- 1. Top Brand + CTA Strip -->
+        <div class="af-top">
+          <div class="af-brand-wrap">
+            <a href="/" class="af-logo" aria-label={brand.name}>
+              <img src={brand.logoFooter} alt={brand.name} width="242" height="158" />
+            </a>
+            <p class="af-tagline">
+              15+ yıllık deneyimle Ankara Çankaya merkezli, tüm Türkiye genelinde 3D tasarım ve anahtar teslim peyzaj uygulamaları.
+            </p>
+          </div>
+
+          <div class="af-top-actions">
+            <a href="/#quote" class="btn btn-lime af-cta-btn">
+              Ücretsiz Keşif İste
+            </a>
+            <a href={brand.phoneHref} class="af-phone-pill">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
+              </svg>
+              <span>{brand.phone}</span>
+            </a>
+          </div>
+        </div>
+
+        <hr class="af-divider" />
+
+        <!-- 2. 4-Column Main Grid -->
+        <div class="af-grid">
+          <!-- Col 1: All 8 Services (Internal SEO Authority) -->
+          <div class="af-col">
+            <h3 class="af-col-title">Hizmetlerimiz</h3>
+            <ul class="af-link-list">
+              {servicesData.map((srv) => (
+                <li>
+                  <a href={`/services/${srv.slug}`}>{srv.shortTitle}</a>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <!-- Col 2: Quick Navigation -->
+          <div class="af-col">
+            <h3 class="af-col-title">Keşfet</h3>
+            <ul class="af-link-list">
+              <li><a href="/">Anasayfa</a></li>
+              <li><a href="/about-us">Hakkımızda</a></li>
+              <li><a href="/services">Tüm Hizmetler</a></li>
+              <li><a href="/projeler">Projelerimiz</a></li>
+              <li><a href="/bitki-katalogu">Seçkin Bitki Kataloğu</a></li>
+              <li><a href="/blog">Peyzaj &amp; Botanik Blog</a></li>
+              <li><a href="/contact-us">İletişim</a></li>
+            </ul>
+          </div>
+
+          <!-- Col 3: Verified GBP Contact Info -->
+          <div class="af-col">
+            <h3 class="af-col-title">İletişim</h3>
+            <div class="af-contact-stack">
+              <div class="af-contact-item">
+                <span class="af-mini-lbl">Adres</span>
+                <p>{brand.address}</p>
+              </div>
+              <div class="af-contact-item">
+                <span class="af-mini-lbl">Telefon &amp; E-posta</span>
+                <a href={brand.phoneHref}>{brand.phone}</a>
+                <a href={`mailto:${brand.email}`}>{brand.email}</a>
+              </div>
+              <div class="af-contact-item">
+                <span class="af-mini-lbl">Çalışma Saatleri</span>
+                <p>Pzt–Paz (Her Gün): 08:00 – 19:00</p>
+              </div>
+              <a
+                href={mapsUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="af-map-link"
+              >
+                Google Haritalar'da Yol Tarifi Al →
+              </a>
+            </div>
+          </div>
+
+          <!-- Col 4: Trust Rating + Real Instagram -->
+          <div class="af-col">
+            <h3 class="af-col-title">Müşteri Güveni</h3>
+            <div class="af-rating-box">
+              <div class="af-rating-top">
+                <span class="af-stars" aria-hidden="true">★★★★★</span>
+                <span class="af-score">4.3 / 5</span>
+              </div>
+              <p class="af-rating-sub">35 Doğrulanmış Google Yorumu · Çankaya, Ankara</p>
+              <a
+                href={brand.instagramUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="af-insta-btn"
+              >
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
+                  <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+                  <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
+                </svg>
+                <span>Instagram</span>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <hr class="af-divider" />
+
+        <!-- 3. Bottom Bar -->
+        <div class="af-bottom">
+          <p>{footer.copyright}</p>
+          <div class="af-bottom-right">
+            <span>Ankara Çankaya · Türkiye Geneli Uygulama</span>
+            <span aria-hidden="true">·</span>
+            <a href={footer.termsHref}>{footer.termsLabel}</a>
+          </div>
+        </div>
+      </div>
+    </div>
+</footer>
+
+<style is:inline>
+  .site-footer {
+    width: 100%;
+    padding: 0;
+    margin-top: 24px;
+  }
+
+  .af-card {
+    width: 100%;
+    background-color: var(--color-brand-green, #1c3627);
+    color: #ffffff;
+    border-radius: 36px 36px 0 0;
+    padding: 64px 0 36px;
+  }
+
+  .af-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 28px;
+    flex-wrap: wrap;
+  }
+
+  .af-brand-wrap {
+    max-width: 480px;
+  }
+
+  .af-logo {
+    display: inline-flex;
+    align-items: center;
+    margin-bottom: 14px;
+  }
+
+  .af-logo img {
+    height: 58px;
+    width: auto;
+    display: block;
+    object-fit: contain;
+  }
+
+  .af-tagline {
+    margin: 0;
+    font-size: 14.5px;
+    line-height: 1.6;
+    color: rgba(255, 255, 255, 0.78);
+  }
+
+  .af-top-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .af-phone-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 13px 22px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    color: #ffffff;
+    font-size: 14.5px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: border-color 0.2s ease, background-color 0.2s ease;
+  }
+
+  .af-phone-pill:hover {
+    border-color: var(--color-accent-lime, #c6f166);
+    background-color: rgba(198, 241, 102, 0.1);
+  }
+
+  .af-divider {
+    border: 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.13);
+    margin: 40px 0;
+  }
+
+  .af-grid {
+    display: grid;
+    grid-template-columns: 1.55fr 0.8fr 1.15fr 0.95fr;
+    gap: 32px;
+    align-items: start;
+  }
+
+  .af-col-title {
+    margin: 0 0 14px;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--color-accent-lime, #c6f166);
+  }
+
+  .af-link-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .af-link-list li {
+    line-height: 1.25;
+  }
+
+  .af-link-list a {
+    display: inline-block;
+    font-size: 14px;
+    line-height: 1.3;
+    color: rgba(255, 255, 255, 0.84);
+    text-decoration: none;
+    transition: color 0.2s ease;
+  }
+
+  .af-link-list a:hover {
+    color: var(--color-accent-lime, #c6f166);
+  }
+
+  .af-contact-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .af-contact-item {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .af-mini-lbl {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: rgba(255, 255, 255, 0.52);
+  }
+
+  .af-contact-item p,
+  .af-contact-item a {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.5;
+    color: rgba(255, 255, 255, 0.9);
+    text-decoration: none;
+  }
+
+  .af-contact-item a:hover {
+    color: var(--color-accent-lime, #c6f166);
+  }
+
+  .af-map-link {
+    display: inline-block;
+    margin-top: 2px;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--color-accent-lime, #c6f166);
+    text-decoration: none;
+  }
+
+  .af-map-link:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .af-rating-box {
+    background-color: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 18px;
+    padding: 20px;
+  }
+
+  .af-rating-top {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 6px;
+  }
+
+  .af-stars {
+    color: var(--color-accent-lime, #c6f166);
+    font-size: 15px;
+    letter-spacing: 1px;
+  }
+
+  .af-score {
+    font-size: 15px;
+    font-weight: 700;
+    color: #ffffff;
+  }
+
+  .af-rating-sub {
+    margin: 0 0 16px;
+    font-size: 13px;
+    line-height: 1.5;
+    color: rgba(255, 255, 255, 0.76);
+  }
+
+  .af-insta-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    padding: 10px 14px;
+    border-radius: 999px;
+    background-color: rgba(255, 255, 255, 0.1);
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+
+  .af-insta-btn:hover {
+    background-color: var(--color-accent-lime, #c6f166);
+    color: var(--color-brand-green, #1c3627);
+  }
+
+  .af-bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    font-size: 13px;
+    color: rgba(255, 255, 255, 0.65);
+  }
+
+  .af-bottom p {
+    margin: 0;
+  }
+
+  .af-bottom-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .af-bottom a {
+    color: rgba(255, 255, 255, 0.8);
+    text-decoration: none;
+  }
+
+  .af-bottom a:hover {
+    color: var(--color-accent-lime, #c6f166);
+  }
+
+  @media (max-width: 1024px) {
+    .af-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 32px;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .af-card {
+      padding: 40px 0 32px;
+      border-radius: 24px 24px 0 0;
+    }
+    .af-top-actions {
+      width: 100%;
+    }
+    .af-cta-btn,
+    .af-phone-pill {
+      width: 100%;
+      justify-content: center;
+    }
+    .af-divider {
+      margin: 28px 0;
+    }
+    .af-grid {
+      grid-template-columns: 1fr;
+      gap: 28px;
+    }
+    .af-bottom {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 8px;
+    }
+  }
+</style>

@@ -1,0 +1,386 @@
+---
+import Layout from "../layouts/Layout.astro";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import { siteData } from "../data/site";
+import { blogPosts } from "../data/blog-posts";
+
+const { brand, newsletter } = siteData;
+const baseUrl = brand.websiteUrl || "https://asafpeyzaj.com";
+const categories = ["Tümü", ...Array.from(new Set(blogPosts.map((p) => p.category)))];
+
+const blogJsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Blog",
+      "@id": `${baseUrl}/blog#blog`,
+      url: `${baseUrl}/blog`,
+      name: "ASAF Peyzaj ve Tasarım — Peyzaj, Botanik ve Bahçe Rehberi",
+      description:
+        "Ankara iklimine uygun rulo çim, Thermowood deck, 3D peyzaj modelleme, mahremiyet çitleri, aydınlatma, otomatik sulama ve drenaj rehberleri.",
+      inLanguage: "tr-TR",
+      publisher: {
+        "@type": "HomeAndConstructionBusiness",
+        name: brand.name,
+        url: baseUrl,
+      },
+    },
+    {
+      "@type": "ItemList",
+      itemListElement: blogPosts.map((post, idx) => ({
+        "@type": "ListItem",
+        position: idx + 1,
+        name: post.title,
+        url: `${baseUrl}/blog/${post.slug}`,
+      })),
+    },
+    {
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Anasayfa", item: `${baseUrl}/` },
+        { "@type": "ListItem", position: 2, name: "Blog", item: `${baseUrl}/blog` },
+      ],
+    },
+  ],
+};
+---
+
+<Layout
+  title="Peyzaj ve Bahçe Rehberi (Blog) — ASAF Peyzaj ve Tasarım"
+  description="Ankara ve Türkiye iklimine uygun rulo çim, ahşap deck, 3D peyzaj modelleme, çit bitkileri, peyzaj aydınlatma, süs havuzu ve otomatik sulama rehberleri."
+  canonicalPath="/blog"
+  ogImage={blogPosts[0].featuredImage}
+  jsonLd={blogJsonLd}
+>
+  <Header />
+
+  <main id="top" class="blog-page">
+    <!-- 1. Centered Blog Hero -->
+    <section class="bp-hero">
+      <div class="container bp-hero-inner">
+        <span class="eyebrow bp-eyebrow bp-enter bp-enter-1">PEYZAJ & BOTANİK BLOG</span>
+        <h1 class="bp-hero-title bp-enter bp-enter-2">
+          Bahçe Tasarımı, Bitki ve<br />Uygulama Rehberleri
+        </h1>
+        <p class="bp-hero-sub bp-enter bp-enter-2">
+          15 yıllık saha deneyimimizle Ankara iklimine ve modern villa bahçelerine özel teknik karşılaştırmalar, bakım takvimleri ve uzman notları.
+        </p>
+
+        <div class="bp-filters" role="tablist" aria-label="Blog kategorileri">
+          {categories.map((cat, idx) => (
+            <button
+              type="button"
+              class:list={["bp-filter-btn", { "is-active": idx === 0 }]}
+              data-cat={cat}
+              role="tab"
+              aria-selected={idx === 0 ? "true" : "false"}
+            >
+              {cat}
+            </button>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. 3-Column Blog Posts Grid (12 Posts) -->
+    <section class="bp-grid-sec">
+      <div class="container">
+        <div class="bp-grid" id="bp-grid">
+          {blogPosts.map((post, idx) => (
+            <article class="bp-card" data-category={post.category}>
+              <a href={`/blog/${post.slug}`} class="bp-card-media" aria-label={post.title}>
+                <img
+                  src={post.featuredImage}
+                  alt={post.featuredAlt}
+                  width="640"
+                  height="426"
+                  loading={idx < 3 ? "eager" : "lazy"}
+                  decoding="async"
+                />
+              </a>
+              <div class="bp-card-meta">
+                <span class="bp-card-cat">{post.category}</span>
+                <span class="bp-card-dot" aria-hidden="true">·</span>
+                <span class="bp-card-read">{post.readTime}</span>
+              </div>
+              <h2 class="bp-card-title">
+                <a href={`/blog/${post.slug}`}>{post.title}</a>
+              </h2>
+              <p class="bp-card-excerpt">{post.intro.slice(0, 145)}…</p>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Newsletter Bar -->
+    <section class="bp-newsletter">
+      <div class="container">
+        <div class="bp-nl-bar">
+          <h3 class="bp-nl-title">
+            <span>{newsletter.titleStart}</span><img
+              src={brand.flowerSvg}
+              alt="o"
+              width="22"
+              height="22"
+              class="bp-nl-flower"
+            /><span>{newsletter.titleEnd}</span>
+          </h3>
+
+          <form class="bp-nl-form" id="bp-nl-form">
+            <input
+              type="email"
+              name="email"
+              placeholder={newsletter.placeholder}
+              aria-label="E-posta adresi"
+              required
+            />
+            <button type="submit" class="btn btn-lime">
+              {newsletter.buttonLabel}
+            </button>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <Footer />
+</Layout>
+
+<script>
+  const filterBtns = Array.from(document.querySelectorAll<HTMLButtonElement>(".bp-filter-btn"));
+  const cards = Array.from(document.querySelectorAll<HTMLElement>(".bp-card"));
+
+  filterBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const cat = btn.getAttribute("data-cat") || "Tümü";
+      filterBtns.forEach((b) => {
+        const active = b === btn;
+        b.classList.toggle("is-active", active);
+        b.setAttribute("aria-selected", active ? "true" : "false");
+      });
+      cards.forEach((card) => {
+        const match = cat === "Tümü" || card.getAttribute("data-category") === cat;
+        card.style.display = match ? "" : "none";
+      });
+    });
+  });
+
+  const nlForm = document.getElementById("bp-nl-form") as HTMLFormElement | null;
+  nlForm?.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const btn = nlForm.querySelector("button");
+    if (btn) btn.textContent = "Abone Olundu ✓";
+    nlForm.reset();
+  });
+</script>
+
+<style is:inline>
+  .blog-page {
+    background-color: var(--color-surface-white);
+    overflow-x: clip;
+  }
+
+  .bp-hero {
+    padding: 56px 0 40px;
+    text-align: center;
+  }
+
+  .bp-hero-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .bp-hero-title {
+    margin: 12px 0 16px;
+    font-size: clamp(34px, 4.5vw, 56px);
+    line-height: 1.08;
+    font-weight: 500;
+    color: var(--color-ink-dark);
+  }
+
+  .bp-hero-sub {
+    max-width: 680px;
+    font-size: 16.5px;
+    line-height: 1.6;
+    color: var(--color-ink-body);
+    margin: 0 0 28px;
+  }
+
+  .bp-filters {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    max-width: 960px;
+  }
+
+  .bp-filter-btn {
+    padding: 9px 16px;
+    border-radius: 999px;
+    border: 1px solid rgba(28, 54, 39, 0.16);
+    background-color: #ffffff;
+    color: var(--color-brand-green);
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+  }
+
+  .bp-filter-btn:hover,
+  .bp-filter-btn.is-active {
+    background-color: var(--color-brand-green);
+    color: var(--color-accent-lime);
+    border-color: var(--color-brand-green);
+  }
+
+  .bp-grid-sec {
+    padding: 20px 0 88px;
+  }
+
+  .bp-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 40px 28px;
+  }
+
+  .bp-card {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .bp-card-media {
+    display: block;
+    border-radius: 20px;
+    overflow: hidden;
+    aspect-ratio: 3 / 2;
+    margin-bottom: 18px;
+    background-color: var(--color-surface-cream);
+  }
+
+  .bp-card-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .bp-card:hover .bp-card-media img {
+    transform: scale(1.04);
+  }
+
+  .bp-card-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--color-brand-green);
+    margin-bottom: 10px;
+  }
+
+  .bp-card-read {
+    color: #6b7a70;
+    font-weight: 500;
+    text-transform: none;
+    letter-spacing: 0;
+  }
+
+  .bp-card-title {
+    margin: 0 0 10px;
+    font-size: 20px;
+    line-height: 1.3;
+    font-weight: 500;
+    color: var(--color-ink-dark);
+  }
+
+  .bp-card-title a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .bp-card-title a:hover {
+    color: var(--color-brand-green);
+  }
+
+  .bp-card-excerpt {
+    margin: 0;
+    font-size: 14.5px;
+    line-height: 1.6;
+    color: var(--color-ink-body);
+  }
+
+  .bp-newsletter {
+    padding-bottom: 72px;
+  }
+
+  .bp-nl-bar {
+    background-color: var(--color-surface-cream);
+    border-radius: 28px;
+    padding: 36px 44px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    flex-wrap: wrap;
+  }
+
+  .bp-nl-title {
+    margin: 0;
+    font-size: 28px;
+    font-weight: 500;
+    color: var(--color-ink-dark);
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .bp-nl-flower {
+    margin: 0 1px;
+  }
+
+  .bp-nl-form {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    flex: 1;
+    max-width: 460px;
+    justify-content: flex-end;
+  }
+
+  .bp-nl-form input {
+    flex: 1;
+    min-width: 220px;
+    padding: 14px 18px;
+    border-radius: 999px;
+    border: 1px solid rgba(28, 54, 39, 0.16);
+    background: #ffffff;
+    font-family: inherit;
+    font-size: 14.5px;
+  }
+
+  @media (max-width: 1024px) {
+    .bp-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 767px) {
+    .bp-hero {
+      padding: 36px 0 28px;
+    }
+    .bp-grid {
+      grid-template-columns: 1fr;
+      gap: 32px;
+    }
+    .bp-nl-bar {
+      padding: 28px 20px;
+    }
+  }
+</style>

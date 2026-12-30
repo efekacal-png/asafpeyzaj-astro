@@ -1,0 +1,346 @@
+---
+import { siteData } from "../data/site";
+import { blogPosts } from "../data/blog-posts";
+
+const { blog } = siteData;
+const items = blogPosts.map((p) => ({
+  category: p.category,
+  title: p.title,
+  image: p.featuredImage,
+  alt: p.featuredAlt || p.title,
+  href: `/blog/${p.slug}`,
+}));
+const postCount = items.length;
+const beltPosts = [
+  ...items.map((post) => ({ ...post, clone: false })),
+  ...items.map((post) => ({ ...post, clone: true })),
+];
+---
+
+<section class="blog-section" id="blog">
+  <div class="container">
+    <div class="blog-header">
+      <div>
+        <span class="eyebrow">{blog.eyebrow}</span>
+        <h2 class="section-title">{blog.title}</h2>
+      </div>
+      <a href={blog.cta.href} class="btn btn-lime blog-cta-desktop">
+        {blog.cta.label}
+      </a>
+    </div>
+  </div>
+
+  <div class="blog-carousel-wrap" id="blog-carousel-wrap">
+    <button type="button" class="blog-edge-nav blog-edge-prev" id="blog-prev" aria-label="Önceki blog yazıları">
+      <i class="vt-icon">&#xe902;</i>
+    </button>
+
+    <div class="blog-viewport" id="blog-viewport">
+      <div class="blog-belt" id="blog-belt" data-post-count={postCount}>
+        {beltPosts.map((post) => (
+          <article class="blog-card" aria-hidden={post.clone ? "true" : undefined}>
+            <a
+              href={post.href}
+              class="blog-img-link"
+              tabindex={post.clone ? -1 : undefined}
+            >
+              <img
+                src={post.image}
+                alt={post.clone ? "" : post.alt}
+                width="413"
+                height="484"
+                loading="lazy"
+              />
+            </a>
+            <div class="blog-meta">
+              <span class="blog-cat">{post.category}</span>
+              <h3 class="blog-title">
+                <a href={post.href} tabindex={post.clone ? -1 : undefined}>
+                  {post.title}
+                </a>
+              </h3>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+
+    <button type="button" class="blog-edge-nav blog-edge-next" id="blog-next" aria-label="Sonraki blog yazıları">
+      <i class="vt-icon">&#xe903;</i>
+    </button>
+  </div>
+
+  <div class="container blog-cta-mobile-wrap">
+    <a href={blog.cta.href} class="btn btn-lime">
+      {blog.cta.label}
+    </a>
+  </div>
+</section>
+
+<script is:inline>
+  (function () {
+    const wrap = document.getElementById("blog-carousel-wrap");
+    const belt = document.getElementById("blog-belt");
+    const prevBtn = document.getElementById("blog-prev");
+    const nextBtn = document.getElementById("blog-next");
+
+    if (!wrap || !belt) return;
+
+    const count = Number(belt.getAttribute("data-post-count") || "12");
+    const cards = Array.from(belt.children);
+
+    let cycleWidth = 0;
+    let cardStep = 442;
+    let offset = 0;
+    const baseSpeed = 0.42;
+    let speed = baseSpeed;
+    let targetSpeed = baseSpeed;
+    let impulse = 0;
+
+    function measure() {
+      if (cards.length > count) {
+        cycleWidth = cards[count].offsetLeft - cards[0].offsetLeft;
+      }
+      if (cards.length > 1) {
+        cardStep = cards[1].offsetLeft - cards[0].offsetLeft;
+      }
+    }
+
+    measure();
+    window.addEventListener("load", measure);
+    window.addEventListener("resize", measure, { passive: true });
+    if ("ResizeObserver" in window) {
+      new ResizeObserver(measure).observe(belt);
+    }
+
+    const pause = () => { targetSpeed = 0; };
+    const resume = () => { targetSpeed = baseSpeed; };
+
+    wrap.addEventListener("mouseenter", pause);
+    wrap.addEventListener("mouseleave", resume);
+    wrap.addEventListener("pointerenter", pause);
+    wrap.addEventListener("pointerleave", resume);
+    wrap.addEventListener("focusin", pause);
+    wrap.addEventListener("focusout", resume);
+
+    prevBtn?.addEventListener("click", () => {
+      impulse -= cardStep;
+    });
+    nextBtn?.addEventListener("click", () => {
+      impulse += cardStep;
+    });
+
+    function tick() {
+      speed += (targetSpeed - speed) * 0.06;
+      const stepDelta = impulse * 0.12;
+      impulse *= 0.88;
+      if (Math.abs(impulse) < 0.05) impulse = 0;
+
+      if (cycleWidth > 0) {
+        offset = ((offset + speed + stepDelta) % cycleWidth + cycleWidth) % cycleWidth;
+        belt.style.transform = `translate3d(${-offset.toFixed(2)}px, 0, 0)`;
+      }
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  })();
+</script>
+
+<style is:inline>
+  .blog-section {
+    padding-bottom: var(--section-gap, 110px);
+  }
+
+  .blog-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+    margin-bottom: 36px;
+  }
+
+  .blog-header .section-title {
+    max-width: 480px;
+  }
+
+  .blog-carousel-wrap {
+    position: relative;
+    width: 100%;
+  }
+
+  .blog-viewport {
+    overflow: hidden;
+    width: 100%;
+    padding-block: 10px;
+  }
+
+  .blog-belt {
+    display: flex;
+    gap: 20px;
+    will-change: transform;
+    padding-left: 60px;
+  }
+
+  .blog-card {
+    flex: 0 0 422px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .blog-img-link {
+    display: block;
+    width: 100%;
+    aspect-ratio: 413 / 484;
+    border-radius: 16px;
+    overflow: hidden;
+    background-color: var(--color-surface-cream, #f5f5ec);
+  }
+
+  .blog-img-link img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    border-radius: 16px;
+    transition: transform 0.35s ease-out;
+  }
+
+  .blog-card:hover .blog-img-link img {
+    transform: scale(1.04);
+  }
+
+  .blog-meta {
+    padding: 16px 8px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .blog-cat {
+    display: inline-block;
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-brand-green, #1c3627);
+  }
+
+  .blog-title {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 500;
+    line-height: 1.3;
+    color: var(--color-ink-dark, #13251b);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .blog-title a {
+    color: inherit;
+    text-decoration: none;
+    transition: color 0.25s ease;
+  }
+
+  .blog-title a:hover {
+    color: var(--color-brand-green, #1c3627);
+  }
+
+  .blog-edge-nav {
+    position: absolute;
+    top: 40%;
+    transform: translateY(-50%);
+    z-index: 4;
+    width: 60px;
+    height: 60px;
+    padding: 20px;
+    border-radius: 100%;
+    border: 0;
+    box-shadow: 0 8px 24px rgba(12, 47, 37, 0.12);
+    background-color: var(--color-surface-cream, #f5f5ec);
+    color: var(--color-brand-green, #1c3627);
+    font-size: 20px;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background-color 0.3s ease, color 0.3s ease;
+  }
+
+  .blog-edge-nav:hover {
+    background-color: var(--color-brand-green, #1c3627);
+    color: var(--color-accent-lime, #c6f166);
+  }
+
+  .blog-edge-prev {
+    left: 20px;
+  }
+
+  .blog-edge-next {
+    right: 20px;
+  }
+
+  .blog-cta-mobile-wrap {
+    display: none;
+    margin-top: 28px;
+    text-align: center;
+  }
+
+  @media (max-width: 1024px) {
+    .blog-belt {
+      padding-left: 24px;
+    }
+
+    .blog-card {
+      flex: 0 0 340px;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .blog-section {
+      padding-bottom: 48px;
+    }
+
+    .blog-header {
+      margin-bottom: 24px;
+    }
+
+    .blog-cta-desktop {
+      display: none;
+    }
+
+    .blog-cta-mobile-wrap {
+      display: block;
+    }
+
+    .blog-belt {
+      padding-left: 16px;
+      gap: 16px;
+    }
+
+    .blog-card {
+      flex: 0 0 290px;
+    }
+
+    .blog-title {
+      font-size: 18px;
+    }
+
+    .blog-edge-nav {
+      width: 46px;
+      height: 46px;
+      padding: 12px;
+      font-size: 16px;
+    }
+
+    .blog-edge-prev {
+      left: 10px;
+    }
+
+    .blog-edge-next {
+      right: 10px;
+    }
+  }
+</style>

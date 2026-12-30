@@ -1,0 +1,139 @@
+---
+import Layout from "../layouts/Layout.astro";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import Hero from "../components/Hero.astro";
+import TrustStrip from "../components/TrustStrip.astro";
+import AboutSection from "../components/AboutSection.astro";
+import ServicesSection from "../components/ServicesSection.astro";
+import AdvantagesSection from "../components/AdvantagesSection.astro";
+import ProjectsCarousel from "../components/ProjectsCarousel.astro";
+import EfficiencySection from "../components/EfficiencySection.astro";
+import ReviewsSection from "../components/ReviewsSection.astro";
+import BlogSection from "../components/BlogSection.astro";
+import QuoteSection from "../components/QuoteSection.astro";
+import NewsletterSection from "../components/NewsletterSection.astro";
+import { siteData } from "../data/site";
+
+const { brand, servicesPage } = siteData;
+const baseUrl = brand.websiteUrl || "https://asafpeyzaj.com";
+
+const homeJsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "HomeAndConstructionBusiness",
+      "@id": `${baseUrl}/#organization`,
+      name: brand.name,
+      url: baseUrl,
+      telephone: brand.phone,
+      email: brand.email,
+      logo: `${baseUrl}${brand.logo}`,
+      image: `${baseUrl}/images/services/services-main-hero.jpg`,
+      description: brand.description,
+      address: {
+        "@type": "PostalAddress",
+        streetAddress: "Alacaatlı Cd. No:22, Prof. Dr. Ahmet Taner Kışlalı",
+        addressLocality: "Çankaya",
+        addressRegion: "Ankara",
+        postalCode: "06810",
+        addressCountry: "TR",
+      },
+      geo: {
+        "@type": "GeoCoordinates",
+        latitude: 39.865725756809276,
+        longitude: 32.683866457523735,
+      },
+      openingHoursSpecification: [
+        {
+          "@type": "OpeningHoursSpecification",
+          dayOfWeek: [
+            "Monday",
+            "Tuesday",
+            "Wednesday",
+            "Thursday",
+            "Friday",
+            "Saturday",
+            "Sunday",
+          ],
+          opens: "08:00",
+          closes: "19:00",
+        },
+      ],
+      aggregateRating: {
+        "@type": "AggregateRating",
+        ratingValue: "4.3",
+        reviewCount: "35",
+        bestRating: "5",
+      },
+      areaServed: [
+        { "@type": "City", name: "Ankara" },
+        { "@type": "Country", name: "Türkiye" },
+      ],
+      sameAs: [brand.instagramUrl],
+      hasOfferCatalog: {
+        "@type": "OfferCatalog",
+        name: "ASAF Peyzaj ve Tasarım Hizmetleri",
+        itemListElement: servicesPage.gridSection.items.map((item) => ({
+          "@type": "Offer",
+          itemOffered: {
+            "@type": "Service",
+            name: item.title,
+            description: item.description,
+            url: `${baseUrl}${item.href}`,
+          },
+        })),
+      },
+    },
+    {
+      "@type": "WebSite",
+      "@id": `${baseUrl}/#website`,
+      url: baseUrl,
+      name: brand.name,
+      inLanguage: "tr-TR",
+      publisher: { "@id": `${baseUrl}/#organization` },
+    },
+  ],
+};
+---
+
+<Layout
+  title={brand.title}
+  description={brand.description}
+  canonicalPath="/"
+  ogImage="/images/services/services-main-hero.jpg"
+  jsonLd={homeJsonLd}
+>
+  <Header />
+  <main class="home-main">
+    <Hero />
+    <TrustStrip />
+    <AboutSection />
+    <ServicesSection />
+    <AdvantagesSection />
+    <ProjectsCarousel />
+    <EfficiencySection />
+    <ReviewsSection />
+    <BlogSection />
+    <QuoteSection />
+    <NewsletterSection />
+  </main>
+  <Footer />
+</Layout>
+
+<style is:global>
+  @media (max-width: 767px) {
+    .home-main > section:not(.hero-section):not(.trust-strip) {
+      padding-top: 32px !important;
+      padding-bottom: 36px !important;
+      margin-bottom: 0 !important;
+    }
+
+    .home-main > .services-section,
+    .home-main > .advantages-section,
+    .home-main > .reviews-section,
+    .home-main > .blog-section {
+      border-top: 1px solid rgba(28, 54, 39, 0.08);
+    }
+  }
+</style>

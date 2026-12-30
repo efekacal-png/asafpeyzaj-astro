@@ -1,0 +1,1082 @@
+---
+import Layout from "../layouts/Layout.astro";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import { siteData } from "../data/site";
+
+const { contactPage, brand, newsletter } = siteData;
+const baseUrl = brand.websiteUrl || "https://asafpeyzaj.com";
+
+const serviceAreas = [
+  "Çankaya",
+  "Alacaatlı",
+  "Ümitköy",
+  "Çayyolu",
+  "İncek",
+  "Beysukent",
+  "Yaşamkent",
+  "Gölbaşı",
+  "Oran",
+  "Tüm Türkiye",
+];
+
+const contactJsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "ContactPage",
+      "@id": `${baseUrl}/contact-us#webpage`,
+      url: `${baseUrl}/contact-us`,
+      name: contactPage.seoTitle,
+      description: contactPage.seoDescription,
+      inLanguage: "tr-TR",
+    },
+    {
+      "@type": "HomeAndConstructionBusiness",
+      "@id": `${baseUrl}/#organization`,
+      name: brand.name,
+      url: baseUrl,
+      telephone: brand.phone,
+      email: brand.email,
+      address: {
+        "@type": "PostalAddress",
+        streetAddress: "Alacaatlı Cd. No:22, Prof. Dr. Ahmet Taner Kışlalı",
+        addressLocality: "Çankaya",
+        addressRegion: "Ankara",
+        postalCode: "06810",
+        addressCountry: "TR",
+      },
+      geo: {
+        "@type": "GeoCoordinates",
+        latitude: 39.865725756809276,
+        longitude: 32.683866457523735,
+      },
+      openingHoursSpecification: [
+        {
+          "@type": "OpeningHoursSpecification",
+          dayOfWeek: [
+            "Monday",
+            "Tuesday",
+            "Wednesday",
+            "Thursday",
+            "Friday",
+            "Saturday",
+            "Sunday",
+          ],
+          opens: "08:00",
+          closes: "19:00",
+        },
+      ],
+      aggregateRating: {
+        "@type": "AggregateRating",
+        ratingValue: "4.3",
+        reviewCount: "35",
+        bestRating: "5",
+      },
+      sameAs: [brand.instagramUrl],
+    },
+    {
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Anasayfa", item: `${baseUrl}/` },
+        { "@type": "ListItem", position: 2, name: "İletişim", item: `${baseUrl}/contact-us` },
+      ],
+    },
+  ],
+};
+---
+
+<Layout
+  title={contactPage.seoTitle}
+  description={contactPage.seoDescription}
+  canonicalPath="/contact-us"
+  ogImage={contactPage.formSection.image}
+  jsonLd={contactJsonLd}
+>
+  <Header />
+
+  <main id="top" class="contact-page">
+    <!-- 1. Centered Hero (11f541a) -->
+    <section class="cu-hero">
+      <div class="container cu-hero-inner">
+        <h1 class="eyebrow cu-eyebrow cu-enter cu-enter-1">
+          {contactPage.hero.eyebrow}
+        </h1>
+        <h2 class="cu-hero-title cu-enter cu-enter-2">
+          {contactPage.hero.title}
+        </h2>
+      </div>
+    </section>
+
+    <!-- 2. 4-Column Contact Info Strip (fc3d33e) -->
+    <section class="cu-info-sec reveal-sec">
+      <div class="container">
+        <div class="cu-info-row">
+          {contactPage.infoItems.map((item, idx) => (
+            <div class={`cu-info-item anim-slide-up anim-d${idx * 50}`}>
+              <span class="cu-info-icon" aria-hidden="true">
+                <i class="vt-icon">{item.iconGlyph}</i>
+              </span>
+              <div class="cu-info-text">
+                <span class="cu-info-label">{item.label}</span>
+                {item.href ? (
+                  <a
+                    href={item.href}
+                    class="cu-info-value cu-info-link"
+                    target={item.href.startsWith("http") ? "_blank" : undefined}
+                    rel={item.href.startsWith("http") ? "noopener noreferrer" : undefined}
+                  >
+                    {item.value}
+                  </a>
+                ) : (
+                  <span class="cu-info-value">{item.value}</span>
+                )}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Split Lime Contact Form + Scroll-Zoom Gardener Photo (f6e3bc7) -->
+    <section class="cu-form-sec reveal-sec">
+      <div class="container">
+        <div class="cu-form-grid">
+          <!-- Left Lime Form Card (0e8ea4d) -->
+          <div class="cu-form-card">
+            <span class="cu-form-sparkle anim-zoom" aria-hidden="true">
+              <i class="vt-icon">&#xe905;</i>
+            </span>
+
+            <h3 class="cu-form-title">{contactPage.formSection.title}</h3>
+            <p class="cu-form-desc">{contactPage.formSection.description}</p>
+
+            <form class="cu-form" id="cu-contact-form">
+              <div class="cu-form-row">
+                <label class="cu-field">
+                  <span>{contactPage.formSection.fields.name.label}</span>
+                  <input
+                    type="text"
+                    name="name"
+                    placeholder={contactPage.formSection.fields.name.placeholder}
+                    required
+                  />
+                </label>
+                <label class="cu-field">
+                  <span>{contactPage.formSection.fields.email.label}</span>
+                  <input
+                    type="email"
+                    name="email"
+                    placeholder={contactPage.formSection.fields.email.placeholder}
+                    required
+                  />
+                </label>
+              </div>
+
+              <div class="cu-form-row">
+                <label class="cu-field">
+                  <span>{contactPage.formSection.fields.phone.label}</span>
+                  <input
+                    type="tel"
+                    name="phone"
+                    placeholder={contactPage.formSection.fields.phone.placeholder}
+                  />
+                </label>
+                <label class="cu-field">
+                  <span>{contactPage.formSection.fields.city.label}</span>
+                  <input
+                    type="text"
+                    name="city"
+                    placeholder={contactPage.formSection.fields.city.placeholder}
+                  />
+                </label>
+              </div>
+
+              <label class="cu-field">
+                <span>{contactPage.formSection.fields.message.label}</span>
+                <textarea
+                  name="message"
+                  rows="4"
+                  placeholder={contactPage.formSection.fields.message.placeholder}
+                ></textarea>
+              </label>
+
+              <div class="cu-form-actions">
+                <button type="submit" class="btn btn-green cu-submit-btn">
+                  {contactPage.formSection.submitLabel}
+                </button>
+                <span class="cu-form-status" id="cu-form-status" aria-live="polite"></span>
+              </div>
+            </form>
+          </div>
+
+          <!-- Right Scroll-Zoom Photo (92bccf5) -->
+          <div class="cu-photo-wrap" id="cu-photo-wrap">
+            <div
+              class="cu-photo"
+              id="cu-photo"
+              style={`background-image: url('${contactPage.formSection.image}')`}
+              role="img"
+              aria-label="ASAF Peyzaj ve Tasarım modern villa bahçesi uygulaması"
+            ></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Free Consultation 3-Column Block (e407532) -->
+    <section class="cu-consult-sec reveal-sec" id="cu-consult">
+      <div class="container">
+        <div class="cu-consult-grid">
+          <!-- Left Title Column (1002a6e) -->
+          <div class="cu-consult-left">
+            <span class="eyebrow anim-fade">{contactPage.consultation.eyebrow}</span>
+            <h2 class="section-title cu-consult-title anim-fade anim-d50">
+              {contactPage.consultation.title}
+            </h2>
+          </div>
+
+          <!-- Center Arched Portrait + Leaf Parallax + Lime CTA Footer (72ff158) -->
+          <div class="cu-consult-center">
+            <img
+              src={contactPage.consultation.leafBgImage}
+              alt=""
+              width="471"
+              height="501"
+              class="cu-leaf-parallax"
+              id="cu-leaf-parallax"
+              aria-hidden="true"
+            />
+
+            <div class="cu-arch-card vamtam-cp-top">
+              <div
+                class="cu-arch-photo"
+                style={`background-image: url('${contactPage.consultation.portraitImage}')`}
+                role="img"
+                aria-label="ASAF Peyzaj anıt zeytin ve villa bahçesi danışmanlığı"
+              ></div>
+              <div class="cu-arch-footer">
+                <a href={contactPage.consultation.cta.href} class="btn btn-white cu-arch-btn">
+                  {contactPage.consultation.cta.label}
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Bullet List (9574bdf) -->
+          <div class="cu-consult-right anim-slide-up anim-d50">
+            <ul class="cu-bullet-list">
+              {contactPage.consultation.bullets.map((bullet) => (
+                <li class="cu-bullet-item">
+                  <span class="cu-bullet-circle" aria-hidden="true">
+                    <i class="vt-icon">&#xe907;</i>
+                  </span>
+                  <span class="cu-bullet-text">{bullet}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Interactive Google Map & Local GEO Service Areas -->
+    <section class="cu-map-sec reveal-sec">
+      <div class="container">
+        <div class="cu-map-card">
+          <div class="cu-map-head">
+            <div>
+              <span class="eyebrow">KONUM &amp; HİZMET BÖLGELERİMİZ</span>
+              <h2 class="section-title cu-map-title">Alacaatlı / Çankaya Ofisimiz</h2>
+              <p class="cu-map-addr">
+                Alacaatlı Cd. No:22, Prof. Dr. Ahmet Taner Kışlalı, 06810 Çankaya/Ankara · Pzt–Paz 08:00 – 19:00
+              </p>
+            </div>
+            <a
+              href="https://www.google.com/maps/dir/?api=1&destination=39.865725756809276,32.683866457523735"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn btn-green"
+            >
+              Google Haritalar'da Yol Tarifi Al
+            </a>
+          </div>
+
+          <div class="cu-map-frame-wrap">
+            <iframe
+              title="ASAF Peyzaj ve Tasarım Konumu — Alacaatlı Cd. No:22, Çankaya/Ankara"
+              src="https://maps.google.com/maps?q=39.865725756809276,32.683866457523735&z=15&hl=tr&output=embed"
+              width="100%"
+              height="400"
+              style="border:0;"
+              loading="lazy"
+              referrerpolicy="no-referrer-when-downgrade"
+            ></iframe>
+          </div>
+
+          <div class="cu-areas-line">
+            <strong>Aktif Hizmet Bölgelerimiz:</strong> {serviceAreas.join(" · ")}
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Newsletter Bar (0035fe3 / 487568a) -->
+    <section class="cu-newsletter">
+      <div class="container">
+        <div class="cu-nl-bar">
+          <h3 class="cu-nl-title">
+            <span>{newsletter.titleStart}</span><img
+              src={brand.flowerSvg}
+              alt="o"
+              width="22"
+              height="22"
+              class="cu-nl-flower"
+            /><span>{newsletter.titleEnd}</span>
+          </h3>
+
+          <form class="cu-nl-form" id="cu-nl-form">
+            <input
+              type="email"
+              name="email"
+              placeholder={newsletter.placeholder}
+              aria-label="E-posta adresi"
+              required
+            />
+            <button type="submit" class="btn btn-lime">
+              {newsletter.buttonLabel}
+            </button>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <Footer />
+</Layout>
+
+<script>
+  // 1. Scroll-reveal observer
+  const revealSecs = document.querySelectorAll(".reveal-sec");
+  if (revealSecs.length) {
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+            io.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.01, rootMargin: "120px 0px 120px 0px" }
+    );
+    revealSecs.forEach((sec) => io.observe(sec));
+  }
+
+  // 2. Right photo scroll-scale (in-out-in, start: 20%, end: 54%)
+  const photoWrap = document.getElementById("cu-photo-wrap");
+  const photoEl = document.getElementById("cu-photo");
+  if (photoWrap && photoEl) {
+    const updateScale = () => {
+      if (window.innerWidth < 768) {
+        photoEl.style.setProperty("--scale", "1");
+        return;
+      }
+      const rect = photoWrap.getBoundingClientRect();
+      const vh = window.innerHeight;
+      const pct = ((vh - rect.top) / (vh + rect.height)) * 100;
+      let scale = 1;
+      if (pct < 20) scale = 1 + Math.min((20 - pct) / 20, 1) * 0.3;
+      else if (pct > 54) scale = 1 + Math.min((pct - 54) / 46, 1) * 0.3;
+      photoEl.style.setProperty("--scale", scale.toFixed(5));
+    };
+    window.addEventListener("scroll", updateScale, { passive: true });
+    window.addEventListener("resize", updateScale, { passive: true });
+    updateScale();
+  }
+
+  // 3. Consultation leaf parallax (range 10% -> 55%, -21deg rotation)
+  const consultSec = document.getElementById("cu-consult");
+  const leafEl = document.getElementById("cu-leaf-parallax");
+  if (consultSec && leafEl) {
+    const updateLeaf = () => {
+      const rect = consultSec.getBoundingClientRect();
+      const vh = window.innerHeight;
+      const pct = ((vh - rect.top) / (vh + rect.height)) * 100;
+      const t = Math.min(Math.max((pct - 10) / 45, 0), 1);
+      const y = 50 - t * 75;
+      leafEl.style.setProperty("--leaf-y", `${y.toFixed(2)}px`);
+    };
+    window.addEventListener("scroll", updateLeaf, { passive: true });
+    window.addEventListener("resize", updateLeaf, { passive: true });
+    updateLeaf();
+  }
+
+  // 4. Contact form submission feedback
+  const contactForm = document.getElementById("cu-contact-form") as HTMLFormElement | null;
+  const contactStatus = document.getElementById("cu-form-status");
+  contactForm?.addEventListener("submit", (e) => {
+    e.preventDefault();
+    if (contactStatus) {
+      contactStatus.textContent = "Teşekkürler! Mesajınız alındı, en kısa sürede sizi arayacağız.";
+    }
+    contactForm.reset();
+  });
+
+  // 5. Newsletter form
+  const nlForm = document.getElementById("cu-nl-form") as HTMLFormElement | null;
+  nlForm?.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const btn = nlForm.querySelector("button");
+    if (btn) btn.textContent = "Abone Olundu ✓";
+    nlForm.reset();
+  });
+</script>
+
+<style>
+  .contact-page {
+    background-color: var(--color-surface-white);
+    overflow-x: clip;
+  }
+
+  .cu-map-sec {
+    padding: 0 0 80px;
+  }
+
+  .cu-map-card {
+    background-color: var(--color-surface-cream);
+    border-radius: 28px;
+    padding: 40px 40px 32px;
+  }
+
+  .cu-map-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+    flex-wrap: wrap;
+    margin-bottom: 24px;
+  }
+
+  .cu-map-title {
+    margin: 8px 0 8px;
+  }
+
+  .cu-map-addr {
+    margin: 0;
+    font-size: 15px;
+    color: #39483e;
+  }
+
+  .cu-map-frame-wrap {
+    border-radius: 20px;
+    overflow: hidden;
+    border: 1px solid rgba(28, 54, 39, 0.12);
+    margin-bottom: 20px;
+  }
+
+  .cu-map-frame-wrap iframe {
+    display: block;
+    width: 100%;
+    height: 400px;
+  }
+
+  .cu-areas-line {
+    font-size: 14px;
+    line-height: 1.7;
+    color: #4a5a50;
+  }
+
+  .cu-areas-line strong {
+    color: var(--color-brand-green);
+  }
+
+  @media (max-width: 767px) {
+    .cu-map-card {
+      padding: 24px 18px;
+      border-radius: 22px;
+    }
+    .cu-map-frame-wrap iframe {
+      height: 300px;
+    }
+  }
+
+  /* Entrance animations */
+  .cu-enter {
+    opacity: 0;
+    transform: translateY(14px);
+    animation: cuFadeUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+  .cu-enter-1 { animation-delay: 0.04s; }
+  .cu-enter-2 { animation-delay: 0.1s; }
+
+  @keyframes cuFadeUp {
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  /* Scroll-reveal utility */
+  .anim-fade,
+  .anim-slide-up,
+  .anim-zoom {
+    opacity: 0;
+    transition:
+      opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .anim-slide-up { transform: translateY(20px); }
+  .anim-zoom { transform: scale(0.84); }
+
+  .reveal-sec.is-visible .anim-fade,
+  .reveal-sec.is-visible .anim-slide-up,
+  .reveal-sec.is-visible .anim-zoom {
+    opacity: 1;
+    transform: none;
+  }
+
+  .anim-d50 { transition-delay: 60ms; }
+  .anim-d100 { transition-delay: 120ms; }
+  .anim-d150 { transition-delay: 180ms; }
+  .anim-d200 { transition-delay: 240ms; }
+
+  /* =========================================================================
+     1. CENTERED HERO (11f541a)
+     ========================================================================= */
+  .cu-hero {
+    padding-top: 27px;
+    padding-bottom: 60px;
+  }
+
+  .cu-hero-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  .cu-eyebrow {
+    font-size: 12px;
+    line-height: 15.6px;
+    font-weight: 500;
+    color: var(--color-brand-green);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin: 0 0 12px;
+  }
+
+  .cu-hero-title {
+    font-size: 48px;
+    line-height: 52.8px;
+    font-weight: 500;
+    color: var(--color-ink-dark);
+    max-width: 670px;
+    margin: 0;
+    letter-spacing: -0.02em;
+  }
+
+  /* =========================================================================
+     2. 4-COLUMN CONTACT INFO STRIP (fc3d33e)
+     ========================================================================= */
+  .cu-info-sec {
+    margin-bottom: 80px;
+  }
+
+  .cu-info-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    flex-wrap: wrap;
+  }
+
+  .cu-info-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .cu-info-icon {
+    font-size: 25px;
+    line-height: 1;
+    color: var(--color-brand-green);
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .cu-info-text {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .cu-info-label {
+    font-size: 11px;
+    line-height: 1.3;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--color-brand-green);
+  }
+
+  .cu-info-value {
+    font-size: 14px;
+    line-height: 1.4;
+    font-weight: 400;
+    color: var(--color-ink-dark);
+  }
+
+  .cu-info-link {
+    text-decoration: none;
+    transition: color 0.25s ease;
+  }
+
+  .cu-info-link:hover {
+    color: var(--color-brand-green);
+  }
+
+  /* =========================================================================
+     3. SPLIT LIME CONTACT FORM + SCROLL-ZOOM PHOTO (f6e3bc7)
+     ========================================================================= */
+  .cu-form-sec {
+    margin-bottom: 108px;
+  }
+
+  .cu-form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    min-height: 639px;
+  }
+
+  .cu-form-card {
+    position: relative;
+    background-color: var(--color-accent-lime);
+    border-radius: 16px;
+    padding: 60px 60px 45px;
+    color: var(--color-ink-dark);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .cu-form-sparkle {
+    position: absolute;
+    top: 28px;
+    right: 24px;
+    font-size: 28px;
+    line-height: 1;
+    color: var(--color-brand-green);
+  }
+
+  .cu-form-title {
+    font-size: 32px;
+    line-height: 38.4px;
+    font-weight: 500;
+    color: var(--color-ink-dark);
+    margin: 0 0 12px;
+  }
+
+  .cu-form-desc {
+    font-size: 14.5px;
+    line-height: 1.55;
+    color: var(--color-ink-dark);
+    max-width: 440px;
+    margin: 0 0 28px;
+  }
+
+  .cu-form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .cu-form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+
+  .cu-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .cu-field span {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--color-ink-dark);
+  }
+
+  .cu-field input,
+  .cu-field textarea {
+    width: 100%;
+    background-color: var(--color-surface-white);
+    border: 1px solid var(--color-border-light);
+    border-radius: 6px;
+    padding: 13px 14px;
+    font-family: inherit;
+    font-size: 14px;
+    color: var(--color-ink-dark);
+    outline: none;
+    transition: border-color 0.25s ease;
+  }
+
+  .cu-field input {
+    height: 48px;
+  }
+
+  .cu-field textarea {
+    min-height: 106px;
+    resize: vertical;
+  }
+
+  .cu-field input:focus,
+  .cu-field textarea:focus {
+    border-color: var(--color-brand-green);
+  }
+
+  .cu-form-actions {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-top: 4px;
+    flex-wrap: wrap;
+  }
+
+  .cu-submit-btn {
+    padding: 16px 28px;
+    border-radius: 6px;
+  }
+
+  .cu-form-status {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--color-brand-green);
+  }
+
+  .cu-photo-wrap {
+    position: relative;
+    border-radius: 16px;
+    overflow: hidden;
+    min-height: 639px;
+  }
+
+  .cu-photo {
+    position: absolute;
+    inset: 0;
+    background-size: cover;
+    background-position: center;
+    transform: scale(var(--scale, 1));
+    transition: transform 1s cubic-bezier(0, 0.33, 0.07, 1.03);
+    will-change: transform;
+  }
+
+  /* =========================================================================
+     4. FREE CONSULTATION 3-COLUMN BLOCK (e407532)
+     ========================================================================= */
+  .cu-consult-sec {
+    margin-bottom: 90px;
+  }
+
+  .cu-consult-grid {
+    display: grid;
+    grid-template-columns: 1fr 395px 1fr;
+    gap: 48px;
+    align-items: start;
+  }
+
+  .cu-consult-left {
+    padding-top: 40px;
+  }
+
+  .cu-consult-title {
+    margin-top: 12px;
+    max-width: 350px;
+  }
+
+  .cu-consult-center {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    padding-bottom: 36px;
+  }
+
+  .cu-leaf-parallax {
+    position: absolute;
+    left: -120px;
+    bottom: -24px;
+    width: 320px;
+    height: auto;
+    pointer-events: none;
+    z-index: 0;
+    transform: translate3d(0, var(--leaf-y, 16px), 0) rotate(-21deg);
+    transition: transform 1s cubic-bezier(0, 0.33, 0.07, 1.03);
+    will-change: transform;
+  }
+
+  .cu-arch-card {
+    position: relative;
+    z-index: 1;
+    width: 316px;
+    border-radius: 0 0 16px 16px;
+    overflow: hidden;
+    background-color: var(--color-accent-lime);
+  }
+
+  .cu-arch-photo {
+    width: 100%;
+    height: 450px;
+    background-size: cover;
+    background-position: center top;
+  }
+
+  .cu-arch-footer {
+    background-color: var(--color-accent-lime);
+    padding: 20px;
+    display: flex;
+    justify-content: center;
+  }
+
+  .cu-arch-btn {
+    width: 100%;
+    background-color: var(--color-surface-white);
+    color: var(--color-ink-dark);
+    justify-content: center;
+  }
+
+  .cu-arch-btn:hover {
+    background-color: var(--color-brand-green);
+    color: var(--color-surface-white);
+  }
+
+  .cu-consult-right {
+    padding-top: 80px;
+  }
+
+  .cu-bullet-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--color-border-light);
+  }
+
+  .cu-bullet-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--color-border-light);
+  }
+
+  .cu-bullet-circle {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background-color: var(--color-accent-lime);
+    color: var(--color-brand-green);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-size: 13px;
+  }
+
+  .cu-bullet-text {
+    font-size: 14.5px;
+    line-height: 1.45;
+    color: var(--color-ink-dark);
+  }
+
+  /* =========================================================================
+     5. PARTNERS STRIP (2d06ae1)
+     ========================================================================= */
+  .cu-partners-sec {
+    margin-bottom: 90px;
+  }
+
+  .cu-partners-wrap {
+    border-top: 1px solid var(--color-border-light);
+    padding-top: 32px;
+  }
+
+  .cu-partners-eyebrow {
+    display: block;
+    margin-bottom: 24px;
+  }
+
+  .cu-partners-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 28px;
+    flex-wrap: wrap;
+  }
+
+  .cu-partner-logo {
+    display: inline-flex;
+    align-items: center;
+    opacity: 0.9;
+    transition: opacity 0.25s ease, transform 0.25s ease;
+  }
+
+  .cu-partner-logo:hover {
+    opacity: 1;
+    transform: translateY(-2px);
+  }
+
+  .cu-partner-logo img {
+    display: block;
+    height: auto;
+    max-height: 38px;
+    width: auto;
+  }
+
+  /* =========================================================================
+     6. NEWSLETTER BAR (0035fe3 / 487568a)
+     ========================================================================= */
+  .cu-newsletter {
+    padding-bottom: 72px;
+  }
+
+  .cu-nl-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 32px;
+    flex-wrap: wrap;
+  }
+
+  .cu-nl-title {
+    display: inline-flex;
+    align-items: center;
+    font-size: 32px;
+    font-weight: 500;
+    line-height: 38.4px;
+    color: var(--color-ink-dark);
+    margin: 0;
+  }
+
+  .cu-nl-flower {
+    display: inline-block;
+    width: 22px;
+    height: 22px;
+    margin-inline: 1px;
+    transform: translateY(1px);
+  }
+
+  .cu-nl-form {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex: 1;
+    max-width: 520px;
+  }
+
+  .cu-nl-form input {
+    flex: 1;
+    min-width: 0;
+    padding: 15px 16px;
+    border: 1px solid var(--color-border-light);
+    border-radius: var(--radius-btn);
+    font-size: 14px;
+    background-color: var(--color-surface-white);
+    outline: none;
+  }
+
+  .cu-nl-form input:focus {
+    border-color: var(--color-brand-green);
+  }
+
+  /* =========================================================================
+     RESPONSIVE
+     ========================================================================= */
+  @media (max-width: 1100px) {
+    .cu-form-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .cu-photo-wrap {
+      min-height: 420px;
+    }
+
+    .cu-consult-grid {
+      grid-template-columns: 1fr;
+      gap: 36px;
+    }
+
+    .cu-consult-left,
+    .cu-consult-right {
+      padding-top: 0;
+    }
+
+    .cu-leaf-parallax {
+      left: 50%;
+      margin-left: -240px;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .cu-hero {
+      padding-top: 16px;
+      padding-bottom: 36px;
+    }
+
+    .cu-hero-title {
+      font-size: 34px;
+      line-height: 1.15;
+    }
+
+    .cu-info-sec,
+    .cu-form-sec,
+    .cu-consult-sec,
+    .cu-partners-sec {
+      margin-bottom: 56px;
+    }
+
+    .cu-info-row {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+    }
+
+    .cu-form-card {
+      padding: 40px 24px 32px;
+    }
+
+    .cu-form-row {
+      grid-template-columns: 1fr;
+    }
+
+    .cu-photo-wrap {
+      min-height: 320px;
+    }
+
+    .cu-arch-card {
+      width: 100%;
+      max-width: 316px;
+    }
+
+    .cu-leaf-parallax {
+      display: none;
+    }
+
+    .cu-partners-row {
+      justify-content: flex-start;
+      gap: 24px 32px;
+    }
+
+    .cu-newsletter {
+      padding-bottom: 48px;
+    }
+
+    .cu-nl-form {
+      width: 100%;
+      max-width: 100%;
+    }
+  }
+</style>

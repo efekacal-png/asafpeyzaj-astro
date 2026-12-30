@@ -1,0 +1,273 @@
+---
+import { siteData } from "../data/site";
+const { reviews, brand } = siteData;
+---
+
+<section class="reviews-section" id="reviews">
+  <div class="container">
+    <div class="reviews-grid">
+      <!-- Left Column -->
+      <div class="reviews-left">
+        <div>
+          <span class="eyebrow">{reviews.eyebrow}</span>
+          <h2 class="section-title">{reviews.title}</h2>
+        </div>
+        <a href={reviews.cta.href} class="btn btn-green reviews-cta">
+          {reviews.cta.label}
+        </a>
+      </div>
+
+      <!-- Center Column: Cream Pointed Card with Google Rating & Leaf-Masked Client Image -->
+      <div class="reviews-center">
+        <div class="review-card-visual vamtam-cp-top">
+          <div class="google-badge">
+            <div class="google-top">
+              <svg class="google-g-svg" xmlns="http://www.w3.org/2000/svg" width="32" height="33" viewBox="0 0 32 33" fill="none" aria-hidden="true">
+                <path d="M31.36 16.86c0-1.13-.1-2.22-.3-3.27H16v6.2h8.61a7.38 7.38 0 0 1-3.21 4.81v4.03h5.19c3.02-2.8 4.77-6.9 4.77-11.77Z" fill="#4285F4"/>
+                <path d="M16 32.5c4.32 0 7.94-1.43 10.59-3.87l-5.2-4.03a9.53 9.53 0 0 1-5.4 1.54c-4.15 0-7.69-2.8-8.95-6.59H1.72v4.14A15.99 15.99 0 0 0 16 32.5Z" fill="#34A853"/>
+                <path d="M7.04 19.54a9.59 9.59 0 0 1-.5-3.04c0-1.06.18-2.08.5-3.04V9.33H1.72a15.8 15.8 0 0 0 0 14.34l4.14-3.23 1.18-.9Z" fill="#FBBC05"/>
+                <path d="M16 6.87c2.36 0 4.45.82 6.12 2.39l4.58-4.59A15.35 15.35 0 0 0 16 .5C9.74.5 4.35 4.1 1.72 9.33l5.32 4.13A9.55 9.55 0 0 1 16 6.87Z" fill="#EA4335"/>
+              </svg>
+              <div class="google-meta">
+                <div class="google-stars-row">
+                  <span class="google-count">{reviews.googleCount}</span>
+                  <span class="google-stars" aria-label="5 out of 5 stars">★★★★★</span>
+                </div>
+                <span class="google-label">{reviews.googleLabel}</span>
+              </div>
+            </div>
+          </div>
+
+          <div
+            class="review-masked-photo"
+            style={`--leaf-mask: url('${brand.leafMaskSvg}')`}
+          >
+            <img
+              src={reviews.image}
+              alt="ASAF Peyzaj modern villa bahçesi ve ahşap deck uygulaması"
+              width="340"
+              height="320"
+            />
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: Quote Slider -->
+      <div class="reviews-right">
+        <div class="quote-mark" aria-hidden="true">“</div>
+
+        <div class="review-slides" id="review-slides">
+          {reviews.items.map((item, i) => (
+            <blockquote class:list={["review-slide", { "is-active": i === 0 }]} data-index={i}>
+              <p class="review-text">{item.quote}</p>
+              <footer class="review-author">{item.author}</footer>
+            </blockquote>
+          ))}
+        </div>
+
+        <div class="review-controls">
+          <button type="button" class="rev-btn" id="rev-prev" aria-label="Previous review">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+          </button>
+          <button type="button" class="rev-btn" id="rev-next" aria-label="Next review">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  const slides = Array.from(document.querySelectorAll(".review-slide"));
+  const prev = document.getElementById("rev-prev");
+  const next = document.getElementById("rev-next");
+  let current = 0;
+
+  function showSlide(idx: number) {
+    current = (idx + slides.length) % slides.length;
+    slides.forEach((s, i) => s.classList.toggle("is-active", i === current));
+  }
+
+  prev?.addEventListener("click", () => showSlide(current - 1));
+  next?.addEventListener("click", () => showSlide(current + 1));
+</script>
+
+<style>
+  .reviews-section {
+    padding-bottom: var(--section-gap);
+  }
+
+  .reviews-grid {
+    display: grid;
+    grid-template-columns: 0.9fr 1fr 1.1fr;
+    gap: 48px;
+    align-items: stretch;
+  }
+
+  .reviews-left {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 32px;
+  }
+
+  .review-card-visual {
+    background-color: var(--color-surface-cream);
+    padding: 72px 0 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    height: 100%;
+    min-height: 490px;
+    overflow: hidden;
+  }
+
+  .google-badge {
+    margin-bottom: 24px;
+  }
+
+  .google-top {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .google-g {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background-color: var(--color-surface-white);
+    color: #4285F4;
+    font-size: 20px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  }
+
+  .google-stars-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .google-count {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--color-ink-dark);
+  }
+
+  .google-stars {
+    font-size: 13px;
+    color: var(--color-brand-green);
+    letter-spacing: 1px;
+  }
+
+  .google-label {
+    display: block;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--color-ink-dark);
+  }
+
+  .review-masked-photo {
+    width: 100%;
+    aspect-ratio: 650 / 618;
+    -webkit-mask-image: var(--leaf-mask);
+    mask-image: var(--leaf-mask);
+    -webkit-mask-size: cover;
+    mask-size: cover;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    -webkit-mask-position: center top;
+    mask-position: center top;
+    overflow: hidden;
+  }
+
+  .review-masked-photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .reviews-right {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding-top: 12px;
+  }
+
+  .quote-mark {
+    font-size: 72px;
+    line-height: 0.8;
+    color: var(--color-brand-green);
+    font-weight: 700;
+    margin-bottom: 16px;
+  }
+
+  .review-slide {
+    display: none;
+  }
+
+  .review-slide.is-active {
+    display: block;
+  }
+
+  .review-text {
+    font-size: 20px;
+    font-weight: 400;
+    line-height: 1.5;
+    color: var(--color-ink-dark);
+    margin-bottom: 32px;
+  }
+
+  .review-author {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--color-ink-dark);
+  }
+
+  .review-controls {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 24px;
+    padding-top: 20px;
+    border-top: 1px solid var(--color-border-light);
+  }
+
+  .rev-btn {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    border: 0;
+    background-color: var(--color-surface-cream);
+    color: var(--color-brand-green);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background-color 0.3s ease, color 0.3s ease;
+  }
+
+  .rev-btn:hover {
+    background-color: var(--color-brand-green);
+    color: var(--color-accent-lime);
+  }
+
+  @media (max-width: 1024px) {
+    .reviews-grid {
+      grid-template-columns: 1fr;
+      gap: 32px;
+    }
+
+    .review-card-visual {
+      min-height: 380px;
+    }
+  }
+</style>

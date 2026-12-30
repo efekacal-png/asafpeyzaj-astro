@@ -1,0 +1,712 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import Header from "../../components/Header.astro";
+import Footer from "../../components/Footer.astro";
+import ServiceGallerySlider from "../../components/ServiceGallerySlider.astro";
+import { siteData } from "../../data/site";
+import { projectsData, type ProjectItem } from "../../data/projects";
+
+export function getStaticPaths() {
+  return projectsData.map((project) => ({
+    params: { slug: project.slug },
+    props: { project },
+  }));
+}
+
+interface Props {
+  project: ProjectItem;
+}
+
+const { project } = Astro.props;
+const { brand } = siteData;
+const baseUrl = brand.websiteUrl || "https://asafpeyzaj.com";
+const pageUrl = `${baseUrl}/projeler/${project.slug}`;
+const otherProjects = projectsData.filter((p) => p.slug !== project.slug);
+
+const projectJsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "HomeAndConstructionBusiness",
+      "@id": `${baseUrl}/#organization`,
+      name: brand.name,
+      url: baseUrl,
+      telephone: brand.phone,
+      email: brand.email,
+      address: {
+        "@type": "PostalAddress",
+        streetAddress: "Alacaatlı Cd. No:22, Prof. Dr. Ahmet Taner Kışlalı",
+        addressLocality: "Çankaya",
+        addressRegion: "Ankara",
+        postalCode: "06810",
+        addressCountry: "TR",
+      },
+      geo: {
+        "@type": "GeoCoordinates",
+        latitude: 39.865725756809276,
+        longitude: 32.683866457523735,
+      },
+      aggregateRating: {
+        "@type": "AggregateRating",
+        ratingValue: "4.3",
+        reviewCount: "35",
+        bestRating: "5",
+      },
+      sameAs: [brand.instagramUrl],
+    },
+    {
+      "@type": "CreativeWork",
+      "@id": `${pageUrl}#project`,
+      name: project.title,
+      description: project.seoDescription,
+      url: pageUrl,
+      image: project.photos.map((ph) => `${baseUrl}${ph.image}`),
+      inLanguage: "tr-TR",
+      locationCreated: {
+        "@type": "Place",
+        name: project.location,
+      },
+      creator: { "@id": `${baseUrl}/#organization` },
+    },
+    {
+      "@type": "FAQPage",
+      "@id": `${pageUrl}#faq`,
+      mainEntity: project.faq.map((f) => ({
+        "@type": "Question",
+        name: f.question,
+        acceptedAnswer: {
+          "@type": "Answer",
+          text: f.answer,
+        },
+      })),
+    },
+    {
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Anasayfa", item: `${baseUrl}/` },
+        { "@type": "ListItem", position: 2, name: "Projelerimiz", item: `${baseUrl}/projeler` },
+        { "@type": "ListItem", position: 3, name: project.title, item: pageUrl },
+      ],
+    },
+  ],
+};
+---
+
+<Layout
+  title={project.seoTitle}
+  description={project.seoDescription}
+  canonicalPath={`/projeler/${project.slug}`}
+  ogImage={project.coverImage}
+  jsonLd={projectJsonLd}
+>
+  <Header />
+
+  <main id="top" class="project-detail-page">
+    <!-- 1. Centered Project Hero + Answer-First Summary -->
+    <section class="pd-hero">
+      <div class="container pd-hero-inner">
+        <a href="/projeler" class="eyebrow pd-category">{project.category}</a>
+        <h1 class="pd-title">{project.title}</h1>
+        <p class="pd-answer-lead">{project.answerFirstSummary}</p>
+      </div>
+    </section>
+
+    <!-- 2. Full-Bleed Infinite Peeking Photo Carousel + Lightbox -->
+    <ServiceGallerySlider
+      title={project.title}
+      slides={project.photos}
+      variant="fullbleed"
+    />
+
+    <!-- 3. 5-Column Project Metadata Strip -->
+    <section class="pd-meta-sec">
+      <div class="container">
+        <div class="pd-meta-grid">
+          <div class="pd-meta-item">
+            <span class="pd-meta-lbl">KONUM</span>
+            <span class="pd-meta-val">{project.location}</span>
+          </div>
+          <div class="pd-meta-item">
+            <span class="pd-meta-lbl">UYGULAMA ALANI</span>
+            <span class="pd-meta-val">{project.areaSize}</span>
+          </div>
+          <div class="pd-meta-item">
+            <span class="pd-meta-lbl">TESLİM SÜRESİ</span>
+            <span class="pd-meta-val">{project.duration}</span>
+          </div>
+          <div class="pd-meta-item">
+            <span class="pd-meta-lbl">KAPSAM</span>
+            <span class="pd-meta-val">{project.scope}</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Case Study: Challenge -> Solution + Highlights -->
+    <section class="pd-story-sec">
+      <div class="container">
+        <div class="pd-story-grid">
+          <div class="pd-story-left">
+            <span class="eyebrow">VAKA ANALİZİ &amp; UYGULAMA</span>
+            <h2 class="section-title pd-story-title">{project.storyTitle}</h2>
+
+            <h3 class="pd-h3">{project.challengeTitle}</h3>
+            <p class="pd-body-text">{project.challengeText}</p>
+
+            <h3 class="pd-h3">{project.solutionTitle}</h3>
+            {project.solutionParagraphs.map((p) => (
+              <p class="pd-body-text">{p}</p>
+            ))}
+
+            <blockquote class="pd-expert-note">
+              <p>“{project.expertNote.text}”</p>
+              <footer>{project.expertNote.author}</footer>
+            </blockquote>
+          </div>
+
+          <div class="pd-story-right">
+            <div class="pd-highlights-card">
+              <h3 class="pd-hl-title">Öne Çıkan Uygulama Detayları</h3>
+              <ul class="pd-hl-list">
+                {project.highlights.map((h) => (
+                  <li>
+                    <span class="pd-hl-icon" aria-hidden="true"><i class="vt-icon">&#xe907;</i></span>
+                    <span>{h}</span>
+                  </li>
+                ))}
+              </ul>
+
+              <div class="pd-services-used">
+                <span class="pd-su-lbl">BU PROJEDE UYGULANAN HİZMETLER</span>
+                <div class="pd-su-links">
+                  {project.servicesUsed.map((s) => (
+                    <a href={s.href} class="pd-su-pill">{s.label} →</a>
+                  ))}
+                </div>
+              </div>
+
+              <div class="pd-services-used">
+                <span class="pd-su-lbl">SEÇKİN BİTKİ KATALOĞUNDAN İLGİLİ TÜRLER</span>
+                <div class="pd-su-links">
+                  {project.catalogLinks.map((c) => (
+                    <a href={c.href} class="pd-su-pill">{c.name} →</a>
+                  ))}
+                </div>
+              </div>
+
+              <a href="/#quote" class="btn btn-green pd-hl-cta">
+                Benzer Bir Proje İçin Ücretsiz Keşif İste
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Technical Specifications HTML Table (GEO / AI Structured Evidence) -->
+    <section class="pd-spec-sec">
+      <div class="container">
+        <div class="pd-spec-head">
+          <span class="eyebrow">TEKNİK ŞARTNAME &amp; MALZEMELER</span>
+          <h2 class="section-title pd-spec-title">{project.specTableTitle}</h2>
+        </div>
+
+        <div class="pd-table-scroll">
+          <table class="pd-spec-table">
+            <thead>
+              <tr>
+                <th scope="col">Uygulama Bölümü</th>
+                <th scope="col">Kullanılan Malzeme &amp; Tür</th>
+                <th scope="col">Teknik Standart</th>
+                <th scope="col">Sağlanan Fayda</th>
+              </tr>
+            </thead>
+            <tbody>
+              {project.specRows.map((row) => (
+                <tr>
+                  <th scope="row">{row.area}</th>
+                  <td data-label="Kullanılan Malzeme & Tür">{row.material}</td>
+                  <td data-label="Teknik Standart">{row.standard}</td>
+                  <td data-label="Sağlanan Fayda">{row.benefit}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Project-Specific FAQ Section -->
+    <section class="pd-faq-sec">
+      <div class="container">
+        <div class="pd-faq-head">
+          <span class="eyebrow">SIKÇA SORULAN SORULAR</span>
+          <h2 class="section-title pd-faq-title">Bu Proje Hakkında Merak Edilenler</h2>
+        </div>
+
+        <div class="pd-faq-list">
+          {project.faq.map((item) => (
+            <details class="pd-faq-item">
+              <summary class="pd-faq-q">{item.question}</summary>
+              <p class="pd-faq-a">{item.answer}</p>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. Other 3 Projects -->
+    <section class="pd-other-sec">
+      <div class="container">
+        <div class="pd-other-head">
+          <span class="eyebrow">DİĞER PROJELERİMİZ</span>
+          <h2 class="section-title pd-other-title">Diğer Tamamlanan Uygulamalar</h2>
+        </div>
+
+        <div class="pd-other-grid">
+          {otherProjects.map((op) => (
+            <article class="pd-other-card">
+              <a href={`/projeler/${op.slug}`} class="pd-other-media" aria-label={op.title}>
+                <img src={op.coverImage} alt={op.title} width="480" height="320" loading="lazy" />
+              </a>
+              <span class="pd-other-cat">{op.category} · {op.areaSize}</span>
+              <h3 class="pd-other-name">
+                <a href={`/projeler/${op.slug}`}>{op.title}</a>
+              </h3>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <Footer />
+</Layout>
+
+<style is:inline>
+  .project-detail-page {
+    background-color: var(--color-surface-white);
+    overflow-x: clip;
+  }
+
+  .pd-hero {
+    padding: 56px 0 36px;
+    text-align: center;
+  }
+
+  .pd-hero-inner {
+    max-width: 900px;
+    margin: 0 auto;
+  }
+
+  .pd-category {
+    display: inline-block;
+    text-decoration: none;
+    margin-bottom: 12px;
+  }
+
+  .pd-title {
+    margin: 0 0 18px;
+    font-size: clamp(30px, 4.2vw, 52px);
+    line-height: 1.1;
+    font-weight: 500;
+    color: var(--color-ink-dark);
+  }
+
+  .pd-answer-lead {
+    margin: 0 auto;
+    max-width: 780px;
+    font-size: 17px;
+    line-height: 1.65;
+    font-weight: 500;
+    color: var(--color-brand-green);
+  }
+
+  .pd-meta-sec {
+    padding: 0 0 64px;
+  }
+
+  .pd-meta-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 24px;
+    padding: 28px 0;
+    border-top: 1px solid rgba(28, 54, 39, 0.12);
+    border-bottom: 1px solid rgba(28, 54, 39, 0.12);
+  }
+
+  .pd-meta-lbl {
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    color: #5b6a60;
+    margin-bottom: 6px;
+  }
+
+  .pd-meta-val {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--color-brand-green);
+  }
+
+  .pd-story-sec {
+    padding: 0 0 72px;
+  }
+
+  .pd-story-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    gap: 56px;
+    align-items: end;
+  }
+
+  .pd-story-right {
+    display: block;
+  }
+
+  .pd-story-title {
+    margin: 12px 0 24px;
+  }
+
+  .pd-h3 {
+    margin: 24px 0 10px;
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--color-brand-green);
+  }
+
+  .pd-body-text {
+    margin: 0 0 14px;
+    font-size: 16px;
+    line-height: 1.72;
+    color: #36453b;
+  }
+
+  .pd-expert-note {
+    margin: 28px 0 0;
+    padding-top: 20px;
+    border-top: 1px solid rgba(28, 54, 39, 0.14);
+  }
+
+  .pd-expert-note p {
+    margin: 0 0 8px;
+    font-size: 15.5px;
+    line-height: 1.65;
+    color: #2b3b31;
+  }
+
+  .pd-expert-note footer {
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: var(--color-brand-green);
+  }
+
+  .pd-highlights-card {
+    background-color: var(--color-surface-cream);
+    border-radius: 26px;
+    padding: 36px 32px;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+  }
+
+  .pd-hl-title {
+    margin: 0 0 20px;
+    font-size: 21px;
+    font-weight: 500;
+    color: var(--color-ink-dark);
+  }
+
+  .pd-hl-list {
+    list-style: none;
+    margin: 0 0 24px;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .pd-hl-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    font-size: 15px;
+    line-height: 1.55;
+    color: #2b3b31;
+  }
+
+  .pd-hl-icon {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--color-brand-green);
+    color: var(--color-accent-lime);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .pd-services-used {
+    margin-bottom: 20px;
+    padding-top: 18px;
+    border-top: 1px solid rgba(28, 54, 39, 0.1);
+  }
+
+  .pd-su-lbl {
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    color: #5b6a60;
+    margin-bottom: 10px;
+  }
+
+  .pd-su-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .pd-su-pill {
+    font-size: 13px;
+    font-weight: 500;
+    padding: 6px 13px;
+    border-radius: 999px;
+    background-color: #ffffff;
+    border: 1px solid rgba(28, 54, 39, 0.12);
+    color: var(--color-brand-green);
+    text-decoration: none;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+
+  .pd-su-pill:hover {
+    background-color: var(--color-brand-green);
+    color: var(--color-accent-lime);
+  }
+
+  .pd-hl-cta {
+    width: 100%;
+    justify-content: center;
+    margin-top: 8px;
+  }
+
+  /* 5. Spec Table — Soft Cream Band Separation */
+  .pd-spec-sec {
+    background-color: var(--color-surface-cream, #f6f7f1);
+    padding: 72px 0;
+    margin-bottom: 64px;
+  }
+
+  .pd-spec-head {
+    margin-bottom: 28px;
+  }
+
+  .pd-spec-title {
+    margin: 10px 0 0;
+  }
+
+  .pd-table-scroll {
+    width: 100%;
+    overflow-x: auto;
+  }
+
+  .pd-spec-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    font-size: 15px;
+    line-height: 1.55;
+  }
+
+  .pd-spec-table thead th {
+    font-size: 11.5px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #5b6a60;
+    padding: 0 16px 14px 0;
+    border-bottom: 1.5px solid rgba(28, 54, 39, 0.22);
+    white-space: nowrap;
+  }
+
+  .pd-spec-table tbody th,
+  .pd-spec-table tbody td {
+    padding: 16px 16px 16px 0;
+    border-bottom: 1px solid rgba(28, 54, 39, 0.1);
+    color: #36453b;
+    vertical-align: top;
+  }
+
+  .pd-spec-table tbody th {
+    font-weight: 600;
+    color: var(--color-brand-green);
+    min-width: 180px;
+  }
+
+  /* 6. FAQ */
+  .pd-faq-sec {
+    padding: 0 0 80px;
+  }
+
+  .pd-faq-head {
+    margin-bottom: 24px;
+  }
+
+  .pd-faq-title {
+    margin: 10px 0 0;
+  }
+
+  .pd-faq-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .pd-faq-item {
+    border: 1px solid rgba(28, 54, 39, 0.12);
+    border-radius: 14px;
+    padding: 18px 20px;
+    background-color: #ffffff;
+  }
+
+  .pd-faq-q {
+    font-size: 15.5px;
+    font-weight: 600;
+    color: var(--color-ink-dark);
+    cursor: pointer;
+  }
+
+  .pd-faq-a {
+    margin: 10px 0 0;
+    font-size: 14.5px;
+    line-height: 1.65;
+    color: #39483e;
+  }
+
+  /* 7. Other Projects */
+  .pd-other-sec {
+    padding: 64px 0 84px;
+    background-color: var(--color-surface-cream);
+    margin-bottom: 48px;
+  }
+
+  .pd-other-head {
+    margin-bottom: 32px;
+  }
+
+  .pd-other-title {
+    margin: 10px 0 0;
+  }
+
+  .pd-other-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 28px;
+  }
+
+  .pd-other-media {
+    display: block;
+    border-radius: 18px;
+    overflow: hidden;
+    aspect-ratio: 16 / 10;
+    margin-bottom: 14px;
+  }
+
+  .pd-other-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .pd-other-cat {
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    color: var(--color-brand-green);
+    margin-bottom: 6px;
+  }
+
+  .pd-other-name {
+    margin: 0;
+    font-size: 19px;
+    line-height: 1.3;
+    font-weight: 500;
+  }
+
+  .pd-other-name a {
+    color: var(--color-ink-dark);
+    text-decoration: none;
+  }
+
+  @media (max-width: 1024px) {
+    .pd-meta-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .pd-story-grid,
+    .pd-faq-list,
+    .pd-other-grid {
+      grid-template-columns: 1fr;
+      gap: 24px;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .pd-hero {
+      padding: 32px 0 24px;
+    }
+    .pd-answer-lead {
+      font-size: 15.5px;
+    }
+    .pd-meta-grid {
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+    .pd-highlights-card {
+      padding: 24px 18px;
+    }
+    .pd-spec-table,
+    .pd-spec-table tbody,
+    .pd-spec-table tr,
+    .pd-spec-table tbody th,
+    .pd-spec-table tbody td {
+      display: block;
+      width: 100%;
+      min-width: 0;
+    }
+    .pd-spec-table thead {
+      display: none;
+    }
+    .pd-spec-table tbody tr {
+      background-color: var(--color-surface-cream);
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+    }
+    .pd-spec-table tbody th {
+      padding: 0 0 8px;
+      margin-bottom: 8px;
+      border-bottom: 1px solid rgba(28, 54, 39, 0.12);
+    }
+    .pd-spec-table tbody td {
+      padding: 4px 0;
+      border-bottom: 0;
+      font-size: 14px;
+    }
+    .pd-spec-table tbody td::before {
+      content: attr(data-label);
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      color: #5b6a60;
+    }
+  }
+</style>
